@@ -155,7 +155,7 @@ def generate_status_html(logo_url, top_announcement, latest_date, latest_status,
     ])
 
 	# Add the middle paragraph
-	html.extend([
+    html.extend([
 		'  <div style="margin-bottom: 24px; line-height: 1.6; font-size: 15px; text-align: left;">'
     ])
 
@@ -201,7 +201,7 @@ def generate_status_html(logo_url, top_announcement, latest_date, latest_status,
     ])
 
 	# Add the end paragraph
-	html.extend([
+    html.extend([
 		'  <div style="margin-bottom: 24px; line-height: 1.6; font-size: 15px; text-align: left;">'
     ])
 
@@ -262,7 +262,7 @@ html_output = generate_status_html(
 	end_text,
     images,
     table_headers,
-    sample_data
+    status_table
 )
 
 # Save to an HTML file to view in your browser
