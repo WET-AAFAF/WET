@@ -25,7 +25,7 @@ ie_stv_caution = [110] * maxrecs
 ie_stv_fail = [130] * maxrecs
 table_length = 30 
 
-status_table = [["" for _ in range(6)] for _ in range(table_length+1)]
+status_table = [["" for _ in range(6)] for _ in range(table_length)]
 
 with open('status.csv', 'r') as csvfile:
 
@@ -103,54 +103,85 @@ fig.autofmt_xdate()
 plt.savefig('ie_stv')
 plt.clf()
 
-def generate_status_html(image_paths, headers, rows):
-    # Color mapping: (background_color, text_color)
-
+def generate_status_html(logo_url, top_announcement, latest_date, latest_status, intro_paragraphs, middle_paragraphs, end_paragraphs, image_paths, headers, rows):
     imgs = (image_paths + ["", "", "", ""])[:4]
 
-    # 1. Build the 2x2 Image Grid using a borderless layout table
-    html = [
-        '<div style="font-family: Arial, sans-serif; max-width: 900px; margin: 0 auto;">',
-        '  <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">',
-        '    <tr>',
-        f'      <td style="width: 50%; padding: 8px; text-align: center;"><img src="{imgs[0]}" alt="Image 1" style="max-width: 100%; height: auto; display: block; margin: 0 auto;"></td>',
-        f'      <td style="width: 50%; padding: 8px; text-align: center;"><img src="{imgs[1]}" alt="Image 2" style="max-width: 100%; height: auto; display: block; margin: 0 auto;"></td>',
-        '    </tr>',
-        '    <tr>',
-        f'      <td style="width: 50%; padding: 8px; text-align: center;"><img src="{imgs[2]}" alt="Image 3" style="max-width: 100%; height: auto; display: block; margin: 0 auto;"></td>',
-        f'      <td style="width: 50%; padding: 8px; text-align: center;"><img src="{imgs[3]}" alt="Image 4" style="max-width: 100%; height: auto; display: block; margin: 0 auto;"></td>',
-        '    </tr>',
-        '  </table>'
-    ]
-
-    # 2. Color mapping for the status table
+    # Color mapping for table cells: (background_color, text_color)
     styles = {
         "PASS": ("#d4edda", "#155724"),     # Light green bg, dark green text
         "CAUTION": ("#fff3cd", "#856404"),  # Light amber bg, dark amber text
         "FAIL": ("#f8d7da", "#721c24")      # Light red bg, dark red text
     }
 
-    # 3. Build the Status Table
+    # Get text color for the programmable latest status line
+    status_clean = str(latest_status).strip().upper()
+    _, status_text_color = styles.get(status_clean, ("#ffffff", "#222222"))
+
+    # 1. Start wrapper and add Centered Logo
+    html = [
+        '<div style="font-family: Arial, sans-serif; max-width: 900px; margin: 0 auto; color: #222222;">',
+        '  <div style="text-align: center; margin-bottom: 24px;">',
+        f'    <img src="{logo_url}" alt="WET - Waterhead E.coli Testing Logo" style="max-width: 240px; width: 100%; height: auto; display: inline-block;">',
+        '  </div>',
+
+        # 2. Add Top Announcement & Programmable Latest Result directly below the logo
+        '  <div style="margin-bottom: 24px; line-height: 1.6; font-size: 15px; text-align: left;">',
+        f'    <p style="margin: 0 0 14px 0;">{top_announcement}</p>',
+        f'    <p style="margin: 0 0 6px 0; font-size: 16px;">On <strong>{latest_date}</strong> the result of the water quality test was:</p>',
+        f'    <p style="margin: 0; font-size: 20px; font-weight: bold; color: {status_text_color};">{status_clean}</p>',
+        '  </div>',
+
+        # 3. Add Existing Background Paragraphs
+        '  <div style="margin-bottom: 24px; line-height: 1.6; font-size: 15px; text-align: left;">'
+    ]
+
+    for paragraph in intro_paragraphs:
+        html.append(f'    <p style="margin: 0 0 12px 0;">{paragraph}</p>')
+
+    html.append('  </div>')
+
+    # 4. Build the 2x2 Image Grid
+    html.extend([
+        '  <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px;">',
+        '    <tr>',
+        f'      <td style="width: 50%; padding: 8px; text-align: center;"><img src="{imgs[0]}" alt="Graph 1" style="max-width: 100%; height: auto; display: block; margin: 0 auto;"></td>',
+        f'      <td style="width: 50%; padding: 8px; text-align: center;"><img src="{imgs[1]}" alt="Graph 2" style="max-width: 100%; height: auto; display: block; margin: 0 auto;"></td>',
+        '    </tr>',
+        '    <tr>',
+        f'      <td style="width: 50%; padding: 8px; text-align: center;"><img src="{imgs[2]}" alt="Graph 3" style="max-width: 100%; height: auto; display: block; margin: 0 auto;"></td>',
+        f'      <td style="width: 50%; padding: 8px; text-align: center;"><img src="{imgs[3]}" alt="Graph 4" style="max-width: 100%; height: auto; display: block; margin: 0 auto;"></td>',
+        '    </tr>',
+        '  </table>'
+    ])
+
+	# Add the middle paragraph
+	html.extend([
+		'  <div style="margin-bottom: 24px; line-height: 1.6; font-size: 15px; text-align: left;">'
+    ])
+
+    for paragraph in middle_paragraphs:
+        html.append(f'    <p style="margin: 0 0 12px 0;">{paragraph}</p>')
+
+    html.append('  </div>')
+
+
+    # 5. Build the Status Table
     html.extend([
         '  <table style="border-collapse: collapse; width: 100%; text-align: center;">',
         '    <thead>',
         '      <tr style="background-color: #f2f2f2; font-weight: bold;">'
     ])
 
-    # Add header cells
-    # Add header cells
     for header in headers:
-        html.append(f'      <th style="border: 2pt solid black; padding: 8px;">{header}</th>')
+        html.append(f'        <th style="border: 2pt solid black; padding: 8px;">{header}</th>')
     
-    html.extend(['    </tr>', '  </thead>', '  <tbody>'])
+    html.extend(['      </tr>', '    </thead>', '    <tbody>'])
 
-    # Add data rows
     for row in rows:
-        html.append('    <tr>')
+        html.append('      <tr>')
         for index, cell in enumerate(row):
             value = str(cell).strip().upper()
             
-            # Apply status colours to columns 2-6 (index > 0)
             if index > 0 and value in styles:
                 bg_color, text_color = styles[value]
                 cell_style = (
@@ -158,16 +189,60 @@ def generate_status_html(image_paths, headers, rows):
                     f"background-color: {bg_color}; color: {text_color};"
                 )
             else:
-                # Default styling for the Date column or unexpected text
                 cell_style = "border: 2pt solid black; padding: 8px;"
                 
-            html.append(f'      <td style="{cell_style}">{cell}</td>')
-        html.append('    </tr>')
+            html.append(f'        <td style="{cell_style}">{cell}</td>')
+        html.append('      </tr>')
 
-    html.extend(['  </tbody>', '</table>'])
+    html.extend([
+        '    </tbody>',
+        '  </table>',
+        '</div>'
+    ])
+
+	# Add the end paragraph
+	html.extend([
+		'  <div style="margin-bottom: 24px; line-height: 1.6; font-size: 15px; text-align: left;">'
+    ])
+
+    for paragraph in middle_paragraphs:
+        html.append(f'    <p style="margin: 0 0 12px 0;">{paragraph}</p>')
+
+    html.append('  </div>')
+
+
     return "\n".join(html)
-
+ 
 # Set up files
+wet_logo = "https://aafaf.uk/wp-content/uploads/2026/02/Wet_transparent-logo-smaller.png"
+
+announcement_text = (
+    "For a second year, Lakes Parish Council and AAFAF have teamed up to monitor water quality at Waterhead. Waterhead, near Ambleside, is on the shore of Windermere and is a place where residents, visitors, and their dogs regularly access the lake.",
+	"From before Easter until the end of October half term, lake water was collected from the end of the public pier at Waterhead and sent away to be professionally tested at Simplex labs to accurately measure the amount of <em>E. coli</em> and Intestinal Enterococci bacteria present.",
+	"The results were posted here and on noticeboards at Waterhead.",
+	"Based on those results, a model was developed to estimate the levels of both bacteria in the water at Waterhead from environmental readings such as rainfall and sunshine together withe storm overflow information"
+	"This webpage shows the output of that model, which will be backed up by weekly physical measurements between Easter and October"
+)
+
+# Programmable fields for the latest weekly update:
+latest_test_date = date.today()
+latest_test_result = final_status  # Change to "PASS", "CAUTION", or "FAIL"
+
+intro_text = [
+    "Waterhead is not currently designated as a bathing water site, and there is no designated bathing water anywhere in the northern basin of the lake, so the Environment Agency do not routinely test the quality of the water here. However, the area of the lake close to Waterhead is used for many water activities.",
+    "The WET Project was therefore set up by local volunteers to provide information to water users.",
+    "The UK system for bathing water quality is based on average results over four years, so whilst it gives an indication of whether the spot is normally in a suitable condition for bathing, it does not provide easily-accessible information on the current situation. The WET Project has therefore adopted the US methodology, which uses tests from the most recent 30 days and provides a simple weekly PASS, CAUTION, or FAIL.",
+    "The graphs below represent the model results based on the 2026 WET Project testing.<br>They are updated daily based on a rolling 8-day calculaion."
+]
+
+middle_text = [
+	"The table below summarises the last 30 days of PASS / CAUTION / FAIL results from the model."
+]
+
+end_text = [
+	"To contact the WET project please email : WET@aafaf.uk <br> With grateful thanks to our funders – Lakes Parish Council and the Penny Conservation Charity"
+]
+
 images = [
 	"ecoli_mean.png",
 	"ie_mean.png",
@@ -177,7 +252,18 @@ images = [
 
 table_headers = ["Date", "Weekly Status", "e.Coli Mean", "e.Coli STV-90", "Enterococcus Mean", "Enterococcus STV-90"]
 
-html_output = generate_status_html(images, table_headers, status_table)
+html_output = generate_status_html(
+    wet_logo,
+    announcement_text,
+    latest_test_date,
+    latest_test_result,
+    intro_text,
+	middle_text,
+	end_text,
+    images,
+    table_headers,
+    sample_data
+)
 
 # Save to an HTML file to view in your browser
 with open("status_report.html", "w", encoding="utf-8") as file:
