@@ -125,15 +125,23 @@ def generate_status_html(logo_url, top_announcement, latest_date, latest_status,
         '  </div>',
 
         # 2. Add Top Announcement & Programmable Latest Result directly below the logo
-        '  <div style="margin-bottom: 24px; line-height: 1.6; font-size: 15px; text-align: left;">',
-        f'    <p style="margin: 0 0 14px 0;">{top_announcement}</p>',
+        '  <div style="margin-bottom: 24px; line-height: 1.6; font-size: 15px; text-align: left;">'
+    ]
+
+    for paragraph in top_announcement:
+        html.extend([
+			f'    <p style="margin: 0 0 14px 0;">{paragraph}</p>',
+        ])
+    
+    html.extend([
         f'    <p style="margin: 0 0 6px 0; font-size: 16px;">On <strong>{latest_date}</strong> the result of the water quality test was:</p>',
         f'    <p style="margin: 0; text-align: center; font-size: 40px; font-weight: bold; color: {status_text_color};">{status_clean}</p>',
         '  </div>',
 
         # 3. Add Existing Background Paragraphs
         '  <div style="margin-bottom: 24px; line-height: 1.6; font-size: 15px; text-align: left;">'
-    ]
+    ])
+
 
     for paragraph in intro_paragraphs:
         html.extend([
