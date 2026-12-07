@@ -115,7 +115,7 @@ def generate_status_html(logo_url, top_announcement, latest_date, latest_status,
 
     # Get text color for the programmable latest status line
     status_clean = str(latest_status).strip().upper()
-    _, status_text_color = styles.get(status_clean, ("#ffffff", "#222222"))
+    badge_bg, status_text_color = styles.get(status_clean, ("#ffffff", "#222222"))
 
     # 1. Start wrapper and add Centered Logo
     html = [
@@ -128,7 +128,7 @@ def generate_status_html(logo_url, top_announcement, latest_date, latest_status,
         '  <div style="margin-bottom: 24px; line-height: 1.6; font-size: 15px; text-align: left;">',
         f'    <p style="margin: 0 0 14px 0;">{top_announcement}</p>',
         f'    <p style="margin: 0 0 6px 0; font-size: 16px;">On <strong>{latest_date}</strong> the result of the water quality test was:</p>',
-        f'    <p style="margin: 0; font-size: 20px; font-weight: bold; color: {status_text_color};">{status_clean}</p>',
+        f'    <p style="margin: 0; text-align: center; font-size: 40px; font-weight: bold; color: {status_text_color};">{status_clean}</p>',
         '  </div>',
 
         # 3. Add Existing Background Paragraphs
@@ -216,16 +216,16 @@ def generate_status_html(logo_url, top_announcement, latest_date, latest_status,
 # Set up files
 wet_logo = "https://aafaf.uk/wp-content/uploads/2026/02/Wet_transparent-logo-smaller.png"
 
-announcement_text = (
+announcement_text = [
     "For a second year, Lakes Parish Council and AAFAF have teamed up to monitor water quality at Waterhead. Waterhead, near Ambleside, is on the shore of Windermere and is a place where residents, visitors, and their dogs regularly access the lake.",
 	"From before Easter until the end of October half term, lake water was collected from the end of the public pier at Waterhead and sent away to be professionally tested at Simplex labs to accurately measure the amount of <em>E. coli</em> and Intestinal Enterococci bacteria present.",
 	"The results were posted here and on noticeboards at Waterhead.",
 	"Based on those results, a model was developed to estimate the levels of both bacteria in the water at Waterhead from environmental readings such as rainfall and sunshine together withe storm overflow information"
 	"This webpage shows the output of that model, which will be backed up by weekly physical measurements between Easter and October"
-)
+]
 
 # Programmable fields for the latest weekly update:
-latest_test_date = date.today()
+latest_test_date = date.strftime(date.today(), "%A, %d %B %Y")
 latest_test_result = final_status  # Change to "PASS", "CAUTION", or "FAIL"
 
 intro_text = [
