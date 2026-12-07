@@ -362,7 +362,7 @@ with open('measurements.csv', 'r') as csvfile:
 	readCSV = csv.reader(csvfile, delimiter=',')
 	for row in readCSV:
 		if measurement_count > 0: #ignore header
-			measurment_date = datetime.strptime(row[4],'%d-%m-%Y')
+			measurement_date = datetime.strptime(row[0],'%d-%m-%Y')
 			measurement_index = (measurement_date - reporting_start).days
 			if measurement_index >= 0 and measurement_index <= daynum:
 				measurements[measurement_index][0] = int(row[1])
@@ -411,7 +411,7 @@ for i in range (0,daynum):
 		total_cfu_ecoli[i] = total_cfu_load_ecoli[i]
 	else:
 		total_cfu_ecoli[i] = total_cfu_ecoli[i-1]*inactive_ecoli[i] + total_cfu_load_ecoli[i] #inactivate bacteria
-	if measurements[i] - total_cfu_ecoli[i] > pollution_limit
+	if measurements[i] - total_cfu_ecoli[i] > pollution_limit:
 		total_cfu_ecoli[i] = measurements[i]  # set ecoli to measurement if gap is greater than pollution limit
 
 with open("ecoli.csv","w") as f:
@@ -451,7 +451,7 @@ for i in range (0,daynum):
 		total_cfu_ie[i] = total_cfu_load_ie[i]
 	else:
 		total_cfu_ie[i] = total_cfu_ie[i-1]*inactive_ie[i] + total_cfu_load_ie[i] #inactivate bacteria
-	if measurements[i] - total_cfu_ie[i] > pollution_limit
+	if measurements[i] - total_cfu_ie[i] > pollution_limit:
 		total_cfu_ie[i] = measurements[i] # set ie to measurement if gap is greater than pollution limit
 
 with open("ie.csv","w") as f:
