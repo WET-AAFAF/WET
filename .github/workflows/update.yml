@@ -1,0 +1,47 @@
+name: Update Bacteria Levels
+
+on:
+  schedule:
+    - cron: '*/1440 * * * *' # Runs every day
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install modules
+        run: pip install -r requirements.txt
+
+      - name: Run Python script
+        run: python Getvalues.py
+
+      - name: Generate HTML page from output
+        run: python Buildhtml.py
+
+      - name: Commit updated files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add message.txt
+          git add ecoli.csv
+          git add ecoli_mean.png
+          git add ecoli_stv.png
+          git add ie.csv
+          git add ie_mean.csv
+          git add ie_stv.csv
+          git add proxies.csv
+          git add status.csv
+          git add status_report.html
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Update daily" && git push)
+          
