@@ -20,8 +20,11 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install modules
+      - name: Install matplotlib
         run: pip install matplotlib
+
+      - name: Install requests
+        run: pip install requests
 
       - name: Run Python script
         run: python Getvalues.py
