@@ -1,7 +1,6 @@
 import csv
 from datetime import datetime, date, timedelta
 import matplotlib.pyplot as plt
-from tabulate import tabulate
 fig, ax = plt.subplots()
 
 #Date,EC Mean,EC Mean Status,EC STV,EC STV Status,IE Mean,IE Mean Status,IE STV,IE STV Status,Overall Status
@@ -31,7 +30,7 @@ with open('status.csv', 'r') as csvfile:
 	readCSV = csv.reader(csvfile, delimiter=',')
 	for row in readCSV:
 		if ignore_header == 0:
-			record_date[count] = date.strptime(row[0],'%d/%m/%Y')
+			record_date[count] = date.strptime(row[0],'%Y-%m-%d')
 			status_table[count][0] = row[0]
 			ec_mean[count] = float(row[1])
 			status_table[count][1] = row[2]
@@ -146,7 +145,7 @@ def generate_status_html(headers, rows):
 # --- Example Usage ---
 table_headers = ["Date", "Weekly Status", "e.Coli Mean", "e.Coli STV-90", "Enterococcus Mean", "Enterococcus STV-90"]
 
-html_output = generate_status_html(table_headers, status-table)
+html_output = generate_status_html(table_headers, status_table)
 
 # Save to an HTML file to view in your browser
 with open("status_report.html", "w", encoding="utf-8") as file:
