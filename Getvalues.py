@@ -113,7 +113,7 @@ wind_from = 160 # start direction for wind for overflow to affect waterhead
 wind_to = 220 # end direction for wind for overflow to affact waterhead
 
 # setup date range
-reporting_start = date(2026,1,1)
+reporting_start = date(2026,10,1)
 reporting_end = date.today()
 daynum = (reporting_end - reporting_start).days
 reporting_date = [date.today()] * (daynum+1)
@@ -239,7 +239,7 @@ for i in range(0,daynum):
 # Wind and Solar taken from visualcrossing
 
 url = "https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/LA22%209EX/" + mindate + "/" + maxdate + "?unitGroup=uk&key=ZP69YLN58JSVF8RLDLJSAXXVP&contentType=json&elements=datetime,winddir,solarenergy&include=days"
-print (url)
+# print (url)
 data = requests.get(url)
 json_data = data.json()
 
@@ -352,7 +352,7 @@ for i in range (0,daynum):
  
 # Calculate proxies
 with open("proxies.csv", "w") as p:
-	f.write("Date,Drains,Urban,Storm,Rural EC,Rural IE,Recreation,EC Active,IE Active")
+	f.write(["Date,Drains,Urban,Storm,Rural EC,Rural IE,Recreation,EC Active,IE Active"])
 	for i in range(0,daynum):
 		drains[i] = peakrain[i] * visitor [i]
 		urban[i] = cumrain[i] * visitor [i]
@@ -362,7 +362,7 @@ with open("proxies.csv", "w") as p:
 			overflow_proxy[i] = storm_cfu/flow[i]*overflow_proxy[i]
 		else:
 			overflow_proxy[i] = 0
-		f.write (str(reporting_date[i]) + "," + str(round(drains[i],2)) + "," + str(round(urban[i],2)) + "," + str(round(overflow_proxy[i],0)) + "," + str(round(rural_ec[i],2)) + "," + str(round(rural_ie[i],2)) + "," + str(round(visitor[i],2)) + "," + str(round(inactive_ecoli[i],2)) + "," + str(round(inactive_ie[i],2)) )
+		f.write (reporting_date[i], round(drains[i],4), round(urban[i],4), int(round(overflow_proxy[i],0)), round(rural_ec[i],4), round(rural_ie[i],4), round(visitor[i],4), round(inactive_ecoli[i],4), round(inactive_ie[i],4) )
 
 # Calculate Cfu loads for e.coli
 
@@ -391,14 +391,14 @@ for i in range (0,daynum):
 		total_cfu_ecoli[i] = total_cfu_ecoli[i-1]*inactive_ecoli[i] + total_cfu_load_ecoli[i] #inactivate bacteria
 
 with open("ecoli.csv","w") as f:
-	f.write("Date, Ecoli Load, Ecoli Cumulative")
+	f.write(["Date, Ecoli Load, Ecoli Cumulative"])
 	for i in range (0,daynum):
 		if total_cfu_ecoli[i] < ecoli_const/ecoli_slope:
 			total_cfu_ecoli[i] = 1
 		else:
 			total_cfu_ecoli[i] = total_cfu_ecoli[i] * ecoli_slope - ecoli_const # adjust to best-fit line
 
-		f.write (str(reporting_date[i]) + "," + str(round(total_cfu_load_ecoli[i],0)) + "," + str(round(total_cfu_ecoli[i],0)))
+		f.write (reporting_date[i], int(round(total_cfu_load_ecoli[i],0)), int(round(total_cfu_ecoli[i],0)))
 
 # Calculate Cfu loads for IE
 
@@ -427,14 +427,14 @@ for i in range (0,daynum):
 		total_cfu_ie[i] = total_cfu_ie[i-1]*inactive_ie[i] + total_cfu_load_ie[i] #inactivate bacteria
 
 with open("ie.csv","w") as f:
-	f.write("Date, IE Load, IE Cumulative")
+	f.write(["Date, IE Load, IE Cumulative"])
 	for i in range (0,daynum):
 		if total_cfu_ie[i] < ie_const/ie_slope:
 			total_cfu_ie[i] = 1
 		else:
 			total_cfu_ie[i] = total_cfu_ie[i] * ie_slope - ie_const # adjust to best-fit line
 
-		f.write (str(reporting_date[i]) + "," + str(round(total_cfu_load_ie[i],0)) + "," + str(round(total_cfu_ie[i],0)))
+		f.write (reporting_date[i], int(round(total_cfu_load_ie[i],0)), int(round(total_cfu_ie[i],0)))
 
 # Calculate 8-day scores
 
@@ -461,7 +461,7 @@ status_mean_ie = [""] * (daynum+1)
 status_stv_ie = [""] * (daynum+1)
 
 with open("status.csv","w") as f:
-	f.write("Date, EC Mean, EC Mean Status, EC STV, EC STV Status, IE Mean, IE Mean Status, IE STV, IE STV Status, Overall Status")
+	f.write(["Date, EC Mean, EC Mean Status, EC STV, EC STV Status, IE Mean, IE Mean Status, IE STV, IE STV Status, Overall Status"])
 	for i in range (number_epa_days,daynum):
 		eightday_score_ecoli = [0] * number_epa_days
 		eightday_score_ie = [0] * number_epa_days
@@ -504,4 +504,4 @@ with open("status.csv","w") as f:
 		else:
 			overall_status = "PASS"
 		
-		f.write (str(reporting_date[i]) + "," + str(round(eightday_mean_ecoli[i],2)) + "," + status_mean_ecoli[i] + "," + str(round(eightday_stv_ecoli[i],2)) + "," + status_stv_ecoli[i] + "," + str(round(eightday_mean_ie[i],2)) + "," + status_mean_ie[i] + "," + str(round(eightday_stv_ie[i],2)) + "," + status_stv_ie[i] + "," + overall_status)
+		f.write (reporting_date[i], int(round(eightday_mean_ecoli[i],0)), [status_mean_ecoli[i]], int(round(eightday_stv_ecoli[i],0)), [status_stv_ecoli[i]], int(round(eightday_mean_ie[i],0)), [status_mean_ie[i]], int(round(eightday_stv_ie[i],0)), [status_stv_ie[i]], [overall_status])
