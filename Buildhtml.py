@@ -232,7 +232,7 @@ announcement_text = [
     "For a second year, Lakes Parish Council and AAFAF have teamed up to monitor water quality at Waterhead. Waterhead, near Ambleside, is on the shore of Windermere and is a place where residents, visitors, and their dogs regularly access the lake.",
 	"From before Easter until the end of October half term, lake water was collected from the end of the public pier at Waterhead and sent away to be professionally tested at Simplex labs to accurately measure the amount of <em>E. coli</em> and Intestinal Enterococci bacteria present.",
 	"The results were posted here and on noticeboards at Waterhead.",
-	"Based on those results, a model was developed to estimate the levels of both bacteria in the water at Waterhead from environmental readings such as rainfall and sunshine together withe storm overflow information"
+	"Based on those results, a model was developed to estimate the levels of both bacteria in the water at Waterhead from environmental readings such as rainfall and sunshine together withe storm overflow information",
 	"This webpage shows the output of that model, which will be backed up by weekly physical measurements between Easter and October"
 ]
 
@@ -244,7 +244,7 @@ intro_text = [
     "Waterhead is not currently designated as a bathing water site, and there is no designated bathing water anywhere in the northern basin of the lake, so the Environment Agency do not routinely test the quality of the water here. However, the area of the lake close to Waterhead is used for many water activities.",
     "The WET Project was therefore set up by local volunteers to provide information to water users.",
     "The UK system for bathing water quality is based on average results over four years, so whilst it gives an indication of whether the spot is normally in a suitable condition for bathing, it does not provide easily-accessible information on the current situation. The WET Project has therefore adopted the US methodology, which uses tests from the most recent 30 days and provides a simple weekly PASS, CAUTION, or FAIL.",
-    "The graphs below represent the model results based on the 2026 WET Project testing.<br>They are updated daily based on a rolling 8-day calculaion."
+    "The graphs below represent the model results based on the 2026 WET Project testing. The test window has been updated from the US methodology to use the most recent 8 days. Results are updated daily based on that rolling 8-day calculation."
 ]
 
 middle_text = [
@@ -252,7 +252,8 @@ middle_text = [
 ]
 
 end_text = [
-	"To contact the WET project please email : WET@aafaf.uk <br> With grateful thanks to our funders - Lakes Parish Council and the Penny Conservation Charity"
+	"<br> To contact the WET project please email : WET@aafaf.uk",
+    "With grateful thanks to our funders - Lakes Parish Council and the Penny Conservation Charity"
 ]
 
 images = [
