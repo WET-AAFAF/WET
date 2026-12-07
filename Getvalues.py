@@ -334,6 +334,9 @@ if status == "Spill":
 	overflow[count][0] = datetime.fromtimestamp(int(json_data["features"][0]["attributes"]["StatusStart"])/1000)
 	overflow[count][1] = datetime.now()
 	count = count + 1
+	overflow_message = "SPILLING"
+else:
+	overflow_message = ""
 
 # calculate each storm overflow percentage for each day
 
@@ -538,3 +541,9 @@ with open("status.csv","w") as f:
 		writer.writerow ([reporting_date[i], int(round(eightday_mean_ecoli[i],0)), status_mean_ecoli[i], int(round(eightday_stv_ecoli[i],0)), status_stv_ecoli[i], int(round(eightday_mean_ie[i],0)), status_mean_ie[i], int(round(eightday_stv_ie[i],0)), status_stv_ie[i], overall_status])
 	f.close()
 	
+with open("message","w",encoding="utf-8") as f:
+	if overflow_message != "":
+		f.write(overflow_message)
+	else:
+		f.write(overall_status)
+	f.close()
