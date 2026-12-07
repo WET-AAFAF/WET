@@ -353,7 +353,7 @@ for i in range (0,daynum):
 # Calculate proxies
 with open("proxies.csv", "w") as f:
 	writer = csv.writer(f)
-	writer.writerow("Date","Drains","Urban","Storm","Rural EC","Rural IE","Recreation","EC Active","IE Active")
+	writer.writerow(["Date","Drains","Urban","Storm","Rural EC","Rural IE","Recreation","EC Active","IE Active"])
 	for i in range(0,daynum):
 		drains[i] = peakrain[i] * visitor [i]
 		urban[i] = cumrain[i] * visitor [i]
@@ -363,7 +363,7 @@ with open("proxies.csv", "w") as f:
 			overflow_proxy[i] = storm_cfu/flow[i]*overflow_proxy[i]
 		else:
 			overflow_proxy[i] = 0
-		writer.writerow (reporting_date[i], round(drains[i],4), round(urban[i],4), int(round(overflow_proxy[i],0)), round(rural_ec[i],4), round(rural_ie[i],4), round(visitor[i],4), round(inactive_ecoli[i],4), round(inactive_ie[i],4) )
+		writer.writerow ([reporting_date[i], round(drains[i],4), round(urban[i],4), int(round(overflow_proxy[i],0)), round(rural_ec[i],4), round(rural_ie[i],4), round(visitor[i],4), round(inactive_ecoli[i],4), round(inactive_ie[i],4)] )
 	f.close()
 	
 # Calculate Cfu loads for e.coli
@@ -394,14 +394,14 @@ for i in range (0,daynum):
 
 with open("ecoli.csv","w") as f:
 	writer=csv.writer(f)
-	writer.writerow("Date","Ecoli Load","Ecoli Cumulative")
+	writer.writerow(["Date","Ecoli Load","Ecoli Cumulative"])
 	for i in range (0,daynum):
 		if total_cfu_ecoli[i] < ecoli_const/ecoli_slope:
 			total_cfu_ecoli[i] = 1
 		else:
 			total_cfu_ecoli[i] = total_cfu_ecoli[i] * ecoli_slope - ecoli_const # adjust to best-fit line
 
-		writer.writerow (reporting_date[i], int(round(total_cfu_load_ecoli[i],0)), int(round(total_cfu_ecoli[i],0)))
+		writer.writerow ([reporting_date[i], int(round(total_cfu_load_ecoli[i],0)), int(round(total_cfu_ecoli[i],0))])
 	f.close()
 
 # Calculate Cfu loads for IE
@@ -432,14 +432,14 @@ for i in range (0,daynum):
 
 with open("ie.csv","w") as f:
 	writer=csv.writer(f)
-	writer.writerow("Date","IE Load","IE Cumulative")
+	writer.writerow(["Date","IE Load","IE Cumulative"])
 	for i in range (0,daynum):
 		if total_cfu_ie[i] < ie_const/ie_slope:
 			total_cfu_ie[i] = 1
 		else:
 			total_cfu_ie[i] = total_cfu_ie[i] * ie_slope - ie_const # adjust to best-fit line
 
-		writer.writerow (reporting_date[i], int(round(total_cfu_load_ie[i],0)), int(round(total_cfu_ie[i],0)))
+		writer.writerow ([reporting_date[i], int(round(total_cfu_load_ie[i],0)), int(round(total_cfu_ie[i],0))])
 	f.close()
 
 # Calculate 8-day scores
@@ -468,7 +468,7 @@ status_stv_ie = [""] * (daynum+1)
 
 with open("status.csv","w") as f:
 	writer=csv.writer(f)
-	writer.writerow("Date","EC Mean","EC Mean Status","EC STV","EC STV Status","IE Mean","IE Mean Status","IE STV","IE STV Status","Overall Status")
+	writer.writerow(["Date","EC Mean","EC Mean Status","EC STV","EC STV Status","IE Mean","IE Mean Status","IE STV","IE STV Status","Overall Status"])
 	for i in range (number_epa_days,daynum):
 		eightday_score_ecoli = [0] * number_epa_days
 		eightday_score_ie = [0] * number_epa_days
@@ -511,6 +511,6 @@ with open("status.csv","w") as f:
 		else:
 			overall_status = "PASS"
 		
-		writer.writerow (reporting_date[i], int(round(eightday_mean_ecoli[i],0)), status_mean_ecoli[i], int(round(eightday_stv_ecoli[i],0)), status_stv_ecoli[i], int(round(eightday_mean_ie[i],0)), status_mean_ie[i], int(round(eightday_stv_ie[i],0)), status_stv_ie[i], overall_status)
+		writer.writerow ([reporting_date[i], int(round(eightday_mean_ecoli[i],0)), status_mean_ecoli[i], int(round(eightday_stv_ecoli[i],0)), status_stv_ecoli[i], int(round(eightday_mean_ie[i],0)), status_mean_ie[i], int(round(eightday_stv_ie[i],0)), status_stv_ie[i], overall_status])
 	f.close()
 	
