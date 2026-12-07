@@ -47,62 +47,109 @@ with open('status.csv', 'r') as csvfile:
 		else:
 			ignore_header = 0
 
-plt.plot(record_date,ec_mean, 'b' , label = "Modelled e.coli Mean")
-plt.plot(record_date,ec_mean_caution, 'y' , label = "Caution Limit")
-plt.plot(record_date,ec_mean_fail, 'r' , label = "Fail Limit")
+plt.plot(record_date,ec_mean, 'b' , label = "Modelled values")
+plt.plot(record_date,ec_mean_caution, 'y' , label = "Caution Threshold")
+plt.plot(record_date,ec_mean_fail, 'r' , label = "Fail Threshold")
 
 plt.xlabel('Date')
-plt.ylabel('e.Coli 8day mean')
-plt.title('e.Coli Mean')
+plt.ylabel('Colony forming units per 100ml')
+plt.title('8 Day Rolling Model - Bathing Water Quality: e.Coli Mean')
 plt.legend()
 fig.autofmt_xdate()
 
 plt.savefig('ecoli_mean')
 plt.clf()
 
-plt.plot(record_date,ec_stv, 'b' , label = "Modelled e.coli Mean")
-plt.plot(record_date,ec_stv_caution, 'y' , label = "Caution Limit")
-plt.plot(record_date,ec_stv_fail, 'r' , label = "Fail Limit")
+plt.plot(record_date,ec_stv, 'b' , label = "Modelled values")
+plt.plot(record_date,ec_stv_caution, 'y' , label = "Caution Threshold")
+plt.plot(record_date,ec_stv_fail, 'r' , label = "Fail Threshold")
 
 plt.xlabel('Date')
-plt.ylabel('e.Coli 8day STV')
-plt.title('e.Coli STV')
+plt.ylabel('Colony forming units per 100ml')
+plt.title('8 Day Rolling Model - Bathing Water Quality: e.Coli STV-90')
 plt.legend()
 fig.autofmt_xdate()
 
 plt.savefig('ecoli_stv')
 plt.clf()
 
-plt.plot(record_date,ie_mean, 'b' , label = "Modelled IE Mean")
-plt.plot(record_date,ie_mean_caution, 'y' , label = "Caution Limit")
-plt.plot(record_date,ie_mean_fail, 'r' , label = "Fail Limit")
+plt.plot(record_date,ie_mean, 'b' , label = "Modelled values")
+plt.plot(record_date,ie_mean_caution, 'y' , label = "Caution Threshold")
+plt.plot(record_date,ie_mean_fail, 'r' , label = "Fail Threshold")
 
 plt.xlabel('Date')
-plt.ylabel('Enterococcus 8day mean')
-plt.title('Enterococcus Mean')
+plt.ylabel('Colony forming units per 100ml')
+plt.title('8 Day Rolling Model - Bathing Water Quality: Enterococcus Mean')
 plt.legend()
 fig.autofmt_xdate()
 
 plt.savefig('ie_mean')
 plt.clf()
 
-plt.plot(record_date,ie_stv, 'b' , label = "Modelled IE Mean")
-plt.plot(record_date,ie_stv_caution, 'y' , label = "Caution Limit")
-plt.plot(record_date,ie_stv_fail, 'r' , label = "Fail Limit")
+plt.plot(record_date,ie_stv, 'b' , label = "Modelled values")
+plt.plot(record_date,ie_stv_caution, 'y' , label = "Caution Threshold")
+plt.plot(record_date,ie_stv_fail, 'r' , label = "Fail Threshold")
 
 plt.xlabel('Date')
-plt.ylabel('Enterococcus 8day STV')
-plt.title('Enterococcus STV')
+plt.ylabel('Colony forming units per 100ml')
+plt.title('8 Day Rolling Model - Bathing Water Quality: Enterococcus STV-90')
 plt.legend()
 fig.autofmt_xdate()
 
 plt.savefig('ie_stv')
 plt.clf()
 
-print_table = [["" for _ in range(6)] for _ in range(30)]
-for i in range (0,30):
-	for j in range (0,6):
-		print_table[i][j] = status_table[count-30+i][j]
+def generate_status_html(headers, rows):
+    # Color mapping: (background_color, text_color)
+    styles = {
+        "PASS": ("#d4edda", "#155724"),     # Light green bg, dark green text
+        "CAUTION": ("#fff3cd", "#856404"),  # Light amber bg, dark amber text
+        "FAIL": ("#f8d7da", "#721c24")      # Light red bg, dark red text
+    }
 
-with open("status.html","w") as f:
-	f.write(tabulate(print_table,tablefmt='html'))
+    # Start the HTML table with collapsed 2pt black borders
+    html = [
+        '<table style="border-collapse: collapse; width: 100%; font-family: Arial, sans-serif; text-align: center;">',
+        '  <thead>',
+        '    <tr style="background-color: #f2f2f2; font-weight: bold;">'
+    ]
+
+    # Add header cells
+    for header in headers:
+        html.append(f'      <th style="border: 2pt solid black; padding: 8px;">{header}</th>')
+    
+    html.extend(['    </tr>', '  </thead>', '  <tbody>'])
+
+    # Add data rows
+    for row in rows:
+        html.append('    <tr>')
+        for index, cell in enumerate(row):
+            value = str(cell).strip().upper()
+            
+            # Apply status colours to columns 2-6 (index > 0)
+            if index > 0 and value in styles:
+                bg_color, text_color = styles[value]
+                cell_style = (
+                    f"border: 2pt solid black; padding: 8px; font-weight: bold; "
+                    f"background-color: {bg_color}; color: {text_color};"
+                )
+            else:
+                # Default styling for the Date column or unexpected text
+                cell_style = "border: 2pt solid black; padding: 8px;"
+                
+            html.append(f'      <td style="{cell_style}">{cell}</td>')
+        html.append('    </tr>')
+
+    html.extend(['  </tbody>', '</table>'])
+    return "\n".join(html)
+
+# --- Example Usage ---
+table_headers = ["Date", "Weekly Status", "e.Coli Mean", "e.Coli STV-90", "Enterococcus Mean", "Enterococcus STV-90"]
+
+html_output = generate_status_html(table_headers, status-table)
+
+# Save to an HTML file to view in your browser
+with open("status_report.html", "w", encoding="utf-8") as file:
+    file.write(html_output)
+
+print("HTML file generated successfully.")
