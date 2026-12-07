@@ -113,7 +113,7 @@ wind_from = 160 # start direction for wind for overflow to affect waterhead
 wind_to = 220 # end direction for wind for overflow to affact waterhead
 
 # setup date range
-reporting_start = date(2026,1,1)
+reporting_start = date(2026,7,1)
 reporting_end = date.today()
 daynum = (reporting_end - reporting_start).days
 reporting_date = [date.today()] * (daynum+1)
@@ -138,6 +138,8 @@ urban = [0] * (daynum+1) # urban proxy
 rural_ec = [0] * (daynum+1) # rural proxy for ecoli
 rural_ie = [0] * (daynum+1) # rural proxy for ie
 overflow = [[None for _ in range(2)] for _ in range(1000)] # store 1000 storm overflow events
+measurements = [[None for _ in range(2)] for _ in range (daynum+1)] #store measurements for days
+pollution_limit = 100 # If measurement is more than limit higher, then bacterial score is adjusted
 
 # get range date strings for last daynum days - has to be day before for mindate and day after for maxdate
 from datetime import date, timedelta
@@ -349,7 +351,25 @@ for i in range (0,daynum):
 			else: # ends on day
 				overflow_proxy[i] = overflow_proxy[i] + overflow[j][1].hour/24
 #	print ("Day: " + str(check_date) + " Overflow CFU " + str(round(overflow_proxy[i],2)))
- 
+
+# Get existing measurements
+
+# open historic file
+measurement_count = 0
+
+with open('measurements.csv', 'r') as csvfile:
+
+	readCSV = csv.reader(csvfile, delimiter=',')
+	for row in readCSV:
+		if measurement_count > 0: #ignore header
+			measurment_date = datetime.strptime(row[4],'%d-%m-%Y')
+			measurement_index = (measurement_date - reporting_start).days
+			if measurement_index >= 0 and measurement_index <= daynum:
+				measurements[measurement_index][0] = int(row[1])
+				measurements[measurement_index][1] = int(row[2])
+		else:
+			measurement_count = 1
+
 # Calculate proxies
 with open("proxies.csv", "w") as f:
 	writer = csv.writer(f)
@@ -391,6 +411,8 @@ for i in range (0,daynum):
 		total_cfu_ecoli[i] = total_cfu_load_ecoli[i]
 	else:
 		total_cfu_ecoli[i] = total_cfu_ecoli[i-1]*inactive_ecoli[i] + total_cfu_load_ecoli[i] #inactivate bacteria
+	if measurements[i] - total_cfu_ecoli[i] > pollution_limit
+		total_cfu_ecoli[i] = measurements[i]  # set ecoli to measurement if gap is greater than pollution limit
 
 with open("ecoli.csv","w") as f:
 	writer=csv.writer(f)
@@ -429,6 +451,8 @@ for i in range (0,daynum):
 		total_cfu_ie[i] = total_cfu_load_ie[i]
 	else:
 		total_cfu_ie[i] = total_cfu_ie[i-1]*inactive_ie[i] + total_cfu_load_ie[i] #inactivate bacteria
+	if measurements[i] - total_cfu_ie[i] > pollution_limit
+		total_cfu_ie[i] = measurements[i] # set ie to measurement if gap is greater than pollution limit
 
 with open("ie.csv","w") as f:
 	writer=csv.writer(f)
