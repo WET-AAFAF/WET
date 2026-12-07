@@ -113,7 +113,7 @@ wind_from = 160 # start direction for wind for overflow to affect waterhead
 wind_to = 220 # end direction for wind for overflow to affact waterhead
 
 # setup date range
-reporting_start = date(2026,10,1)
+reporting_start = date(2026,1,1)
 reporting_end = date.today()
 daynum = (reporting_end - reporting_start).days
 reporting_date = [date.today()] * (daynum+1)
