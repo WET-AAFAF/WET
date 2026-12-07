@@ -136,7 +136,9 @@ def generate_status_html(logo_url, top_announcement, latest_date, latest_status,
     ]
 
     for paragraph in intro_paragraphs:
-        html.append(f'    <p style="margin: 0 0 12px 0;">{paragraph}</p>')
+        html.extend([
+			f'    <p style="margin: 0 0 12px 0;">{paragraph}</p>'
+        ])
 
     html.append('  </div>')
 
@@ -197,7 +199,6 @@ def generate_status_html(logo_url, top_announcement, latest_date, latest_status,
     html.extend([
         '    </tbody>',
         '  </table>',
-        '</div>'
     ])
 
 	# Add the end paragraph
@@ -205,10 +206,13 @@ def generate_status_html(logo_url, top_announcement, latest_date, latest_status,
 		'  <div style="margin-bottom: 24px; line-height: 1.6; font-size: 15px; text-align: left;">'
     ])
 
-    for paragraph in middle_paragraphs:
+    for paragraph in end_paragraphs:
         html.append(f'    <p style="margin: 0 0 12px 0;">{paragraph}</p>')
 
-    html.append('  </div>')
+    html.extend([
+        '  </div>',
+        '</div>'
+    ])
 
 
     return "\n".join(html)
@@ -225,7 +229,7 @@ announcement_text = [
 ]
 
 # Programmable fields for the latest weekly update:
-latest_test_date = date.strftime(date.today(), "%A, %d %B %Y")
+latest_test_date = date.strftime(date.today()-timedelta(1), "%A, %d %B %Y")
 latest_test_result = final_status  # Change to "PASS", "CAUTION", or "FAIL"
 
 intro_text = [
@@ -240,7 +244,7 @@ middle_text = [
 ]
 
 end_text = [
-	"To contact the WET project please email : WET@aafaf.uk <br> With grateful thanks to our funders – Lakes Parish Council and the Penny Conservation Charity"
+	"To contact the WET project please email : WET@aafaf.uk <br> With grateful thanks to our funders - Lakes Parish Council and the Penny Conservation Charity"
 ]
 
 images = [
