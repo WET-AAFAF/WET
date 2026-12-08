@@ -365,7 +365,7 @@ with open('measurements.csv', 'r') as csvfile:
 	readCSV = csv.reader(csvfile, delimiter=',')
 	for row in readCSV:
 		if measurement_count > 0: #ignore header
-			measurement_date = datetime.strptime(row[0],'%d-%m-%Y')
+			measurement_date = datetime.strptime(row[0],'%d-%b-%Y')
 			measurement_index = (measurement_date - reporting_start).days
 			if measurement_index >= 0 and measurement_index <= daynum:
 				measurements[measurement_index][0] = int(row[1])
