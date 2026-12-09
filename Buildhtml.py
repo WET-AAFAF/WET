@@ -9,21 +9,25 @@ fig, ax = plt.subplots()
 count = 0
 table_count = 0
 ignore_header = 1
-maxrecs = 1000
-record_date = [date.today()] * maxrecs
-ec_mean = [0] * maxrecs
-ec_stv = [0] * maxrecs
-ie_mean = [0] * maxrecs
-ie_stv = [0] * maxrecs
-ec_mean_caution = [100] * maxrecs
-ec_mean_fail = [126] * maxrecs
-ec_stv_caution = [320] * maxrecs
-ec_stv_fail = [410] * maxrecs
-ie_mean_caution = [30] * maxrecs
-ie_mean_fail = [35] * maxrecs
-ie_stv_caution = [110] * maxrecs
-ie_stv_fail = [130] * maxrecs
 table_length = 30 
+
+with open('status.csv', 'r') as csvfile:
+	readCSV = csv.reader(csvfile, delimiter=',')
+	maxrecs = sum(1 for _ in readCSV)
+
+record_date = [date.today()] * (maxrecs-1)
+ec_mean = [0] * (maxrecs-1)
+ec_stv = [0] * (maxrecs-1)
+ie_mean = [0] * (maxrecs-1)
+ie_stv = [0] * (maxrecs-1)
+ec_mean_caution = [100] * (maxrecs-1)
+ec_mean_fail = [126] * (maxrecs-1)
+ec_stv_caution = [320] * (maxrecs-1)
+ec_stv_fail = [410] * (maxrecs-1)
+ie_mean_caution = [30] * (maxrecs-1)
+ie_mean_fail = [35] * (maxrecs-1)
+ie_stv_caution = [110] * (maxrecs-1)
+ie_stv_fail = [130] * (maxrecs-1)
 
 status_table = [["" for _ in range(6)] for _ in range(table_length)]
 
