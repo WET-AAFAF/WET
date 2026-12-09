@@ -518,7 +518,7 @@ for i in range (0,daynum):
 	else:
 		total_cfu_ecoli[i] = total_cfu_ecoli[i-1]*inactive_ecoli[i] + total_cfu_load_ecoli[i] #inactivate bacteria
 	if measurements[i][0] - total_cfu_ecoli[i] > pollution_limit:
-		total_cfu_ecoli[i] = measurements[i][0]  # set ecoli to measurement if gap is greater than pollution limit
+		total_cfu_ecoli[i] = (measurements[i][0]+ecoli_const)/ecoli_slope  # set ecoli to measurement if gap is greater than pollution limit
 
 with open("ecoli.csv","w") as f:
 	writer=csv.writer(f)
@@ -558,7 +558,7 @@ for i in range (0,daynum):
 	else:
 		total_cfu_ie[i] = total_cfu_ie[i-1]*inactive_ie[i] + total_cfu_load_ie[i] #inactivate bacteria
 	if measurements[i][1] - total_cfu_ie[i] > pollution_limit:
-		total_cfu_ie[i] = measurements[i][1] # set ie to measurement if gap is greater than pollution limit
+		total_cfu_ie[i] = (measurements[i][1]+ie_const)/ie_slope # set ie to measurement if gap is greater than pollution limit
 
 with open("ie.csv","w") as f:
 	writer=csv.writer(f)
