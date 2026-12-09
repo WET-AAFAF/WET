@@ -41,8 +41,8 @@ jobs:
           git add ecoli_mean.png
           git add ecoli_stv.png
           git add ie.csv
-          git add ie_mean.csv
-          git add ie_stv.csv
+          git add ie_mean.png
+          git add ie_stv.png
           git add proxies.csv
           git add status.csv
           git add status_report.html
