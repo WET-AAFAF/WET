@@ -42,7 +42,7 @@ wf_school_holidays = [
     (date(2025, 12, 20), date(2026, 1, 6), "Christmas Holiday 2025/26"),
     (date(2026, 2, 14), date(2026, 2, 22), "February Half Term 2026"),
     (date(2026, 3, 28), date(2026, 4, 12), "Easter Holiday 2026"),
-    (date(2025, 5, 4), date(2025, 5, 4), "Early May Bank Holiday 2026"),
+    (date(2026, 5, 4), date(2025, 5, 4), "Early May Bank Holiday 2026"),
     (date(2026, 5, 23), date(2026, 5, 31), "May Half Term 2026"),
     (date(2026, 7, 18), date(2026, 9, 1), "Summer Holiday 2026"),
     # 2026-2027
@@ -50,7 +50,7 @@ wf_school_holidays = [
     (date(2026, 12, 19), date(2027, 1, 4), "Christmas Holiday 2026/27"),
     (date(2027, 2, 13), date(2027, 2, 21), "February Half Term 2027"),
     (date(2027, 3, 26), date(2027, 4, 11), "Easter Holiday 2027"),
-    (date(2025, 5, 3), date(2025, 5, 3), "Early May Bank Holiday 2027"),
+    (date(2027, 5, 3), date(2025, 5, 3), "Early May Bank Holiday 2027"),
     (date(2027, 5, 29), date(2027, 6, 6), "May Half Term 2027"),
     (date(2027, 7, 17), date(2027, 9, 5), "Summer Holiday 2027"),
     # 2027-2028
@@ -58,7 +58,7 @@ wf_school_holidays = [
     (date(2027, 12, 18), date(2028, 1, 4), "Christmas Holiday 2027/28"),
     (date(2028, 2, 12), date(2028, 2, 20), "February Half Term 2028"),
     (date(2028, 4, 1), date(2028, 4, 17), "Easter Holiday 2028"),
-    (date(2025, 5, 1), date(2025, 5, 1), "Early May Bank Holiday 2028"),
+    (date(2028, 5, 1), date(2025, 5, 1), "Early May Bank Holiday 2028"),
     (date(2028, 5, 27), date(2028, 6, 4), "May Half Term 2028"),
     (date(2028, 7, 21), date(2028, 9, 5), "Summer Holiday 2028"),
     # 2028-2029 (Summer 2029 end date pending 2029/30 release)
@@ -66,7 +66,7 @@ wf_school_holidays = [
     (date(2028, 12, 21), date(2029, 1, 3), "Christmas Holiday 2028/29"),
     (date(2029, 2, 17), date(2029, 2, 25), "February Half Term 2029"),
     (date(2029, 3, 30), date(2029, 4, 16), "Easter Holiday 2029"),
-    (date(2025, 5, 7), date(2025, 5, 7), "Early May Bank Holiday 2029"),
+    (date(2029, 5, 7), date(2025, 5, 7), "Early May Bank Holiday 2029"),
     (date(2029, 5, 26), date(2029, 6, 3), "May Half Term 2029"),
     (date(2029, 7, 21), date(2029, 9, 2), "Summer Holiday 2029 (Est. End)"),
 ]
@@ -156,6 +156,7 @@ maxdate = str(reporting_end)
 
 # open historic file
 proxy_count = 0
+proxy_date = reporting_start
 
 with open('proxies.csv', 'r') as csvfile:
 
@@ -246,8 +247,8 @@ if json_error == 0:
 		daydate=json_data["items"][i-report_num]["date"]
 		dayrain[i]=json_data["items"][i-report_num]["value"]
 
-dayrain[30+daynum-2] = cumrain[3]
-dayrain[30+daynum-1] = cumrain[4]
+dayrain[30+daynum-2] = cumrain[daynum-2]
+dayrain[30+daynum-1] = cumrain[daynum-1]
 
 for i in range (report_num,daynum):
 	dr_day = 0
@@ -261,9 +262,9 @@ for i in range (report_num,daynum):
 	else:
 		dry_day[i] = 0
 
-for i in range (report_num,daynum-1):
-	if dry_day[daynum-1-i] < dry_day[daynum-2-i]:
-		dry_day[daynum-1-i] = dry_day[daynum-2-i]
+for i in range (report_num,daynum-1): # work backwards from current date - 1
+	if dry_day[daynum-1-i] < dry_day[daynum-2-i]: # if day before is larger then duplicate 
+		dry_day[daynum-1-i] = dry_day[daynum-2-i] # forumlae work on two days for dry day
 
 # Windermere temperature taken from the Leven
 url = "https://environment.data.gov.uk/hydrology/id/measures/E08160A-temp-i-subdaily-C/readings.json?min-date=" + mindate + "&max-date=" + maxdate
@@ -431,6 +432,7 @@ else:
 # calculate each storm overflow percentage for each day
 
 for i in range (report_num,daynum):
+	overflow_proxy[i]=0
 	for j in range (0,count):
 		check_date = reporting_end - timedelta(daynum-i)
 
@@ -507,7 +509,7 @@ total_cfu_ecoli = [0] * (daynum+1) # daily cumulative cfu for ecoli
 
 for i in range (0,daynum):
 	for j in range (0,5):
-		if j-4 <= i: # calculate weighted score
+		if i-4+j >=0: # calculate weighted score
 			total_cfu_load_ecoli[i] = total_cfu_load_ecoli[i] + drains[i-4+j] * drains_weight_ecoli[j] + urban[i-4+j] * urban_weight_ecoli[j] + overflow_proxy[i-4+j] * storm_weight_ecoli[j] + rural_ec[i-4+j] * rural_weight_ecoli[j] + visitor[i-4+j] * recreation_weight_ecoli[j]
 
 for i in range (0,daynum):
@@ -547,7 +549,7 @@ total_cfu_ie = [0] * (daynum+1) # daily cumulative cfu for ie
 
 for i in range (0,daynum):
 	for j in range (0,5):
-		if j-4 <= i: # calculate weighted scores
+		if i-4+j >= 0: # calculate weighted scores
 			total_cfu_load_ie[i] = total_cfu_load_ie[i] + drains[i-4+j] * drains_weight_ie[j] + urban[i-4+j] * urban_weight_ie[j] + overflow_proxy[i-4+j] * storm_weight_ie[j] + rural_ie[i-4+j] * rural_weight_ie[j] + visitor[i-4+j] * recreation_weight_ie[j]
 
 for i in range (0,daynum):
