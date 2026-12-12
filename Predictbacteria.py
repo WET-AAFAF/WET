@@ -377,6 +377,12 @@ for i in range(daynum-4,daynum):
 	else:
 		overflow_proxy[i] = 0
 
+with open("proxies_future.csv", "w") as f:
+	writer = csv.writer(f)
+	writer.writerow(["Date","Drains","Urban","Storm","Rural EC","Rural IE","Recreation","EC Active","IE Active"])
+	for i in range(0,daynum):
+		writer.writerow ([reporting_date[i], round(drains[i],4), round(urban[i],4), int(round(overflow_proxy[i],0)), round(rural_ec[i],4), round(rural_ie[i],4), round(visitor[i],4), round(inactive_ecoli[i],4), round(inactive_ie[i],4)] )
+	f.close()
 	
 # Calculate Cfu loads for e.coli
 
