@@ -163,7 +163,7 @@ count = 0
 with open('ie.csv', 'r') as csvfile:
 	readCSV = csv.reader(csvfile, delimiter=',')
 	for row in readCSV:
-		if count >= maxrecs-daynum+5:
+		if count >= maxrecs-daynum+4:
 			total_cfu_ie[count-maxrecs+daynum-4] = float(row[2])
 		count=count+1
 
@@ -410,10 +410,11 @@ with open("ecoli_test.csv","w") as f:
 	writer=csv.writer(f)
 	writer.writerow(["Date","Ecoli Load","Ecoli Cumulative"])
 	for i in range (0,daynum):
-		if total_cfu_ecoli[i] < ecoli_const/ecoli_slope:
-			total_cfu_ecoli[i] = 1
-		else:
-			total_cfu_ecoli[i] = total_cfu_ecoli[i] * ecoli_slope - ecoli_const # adjust to best-fit line
+		if i>=daynum-4:
+			if total_cfu_ecoli[i] < ecoli_const/ecoli_slope:
+				total_cfu_ecoli[i] = 1
+			else:
+				total_cfu_ecoli[i] = total_cfu_ecoli[i] * ecoli_slope - ecoli_const # adjust to best-fit line
 
 		writer.writerow ([reporting_date[i], int(round(total_cfu_load_ecoli[i],0)), int(round(total_cfu_ecoli[i],0))])
 	f.close()
@@ -444,10 +445,11 @@ with open("ie_test.csv","w") as f:
 	writer=csv.writer(f)
 	writer.writerow(["Date","IE Load","IE Cumulative"])
 	for i in range (0,daynum):
-		if total_cfu_ie[i] < ie_const/ie_slope:
-			total_cfu_ie[i] = 1
-		else:
-			total_cfu_ie[i] = total_cfu_ie[i] * ie_slope - ie_const # adjust to best-fit line
+		if i >= daynum-4:
+			if total_cfu_ie[i] < ie_const/ie_slope:
+				total_cfu_ie[i] = 1
+			else:
+				total_cfu_ie[i] = total_cfu_ie[i] * ie_slope - ie_const # adjust to best-fit line
 
 		writer.writerow ([reporting_date[i], int(round(total_cfu_load_ie[i],0)), int(round(total_cfu_ie[i],0))])
 	f.close()
@@ -483,6 +485,7 @@ with open("status_future.csv","w") as f:
 		eightday_score_ecoli = [0] * number_epa_days
 		eightday_score_ie = [0] * number_epa_days
 		for j in range (0,number_epa_days):
+			print(str(i)+ "->" + str(j))
 			eightday_score_ecoli[j] = math.log10(total_cfu_ecoli[i-8+j])
 			eightday_score_ie[j] = math.log10(total_cfu_ie[i-8+j])
 		eightday_mean_ecoli[i] = 10**statistics.mean(eightday_score_ecoli)
