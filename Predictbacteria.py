@@ -134,6 +134,7 @@ drains = [0] * (daynum) # drain proxy
 urban = [0] * (daynum) # urban proxy
 rural_ec = [0] * (daynum) # rural proxy for ecoli
 rural_ie = [0] * (daynum) # rural proxy for ie
+overflow = [[None for _ in range(2)] for _ in range(1000)] # store 1000 storm overflow events
 total_cfu_load_ecoli = [0] * (daynum) # daily cfu load for ecoli
 total_cfu_ecoli = [0] * (daynum) # daily cumulative cfu for ecoli
 total_cfu_load_ie = [0] * (daynum) # daily cfu load for ecoli
@@ -148,28 +149,34 @@ with open('ecoli.csv', 'r') as csvfile:
 	readCSV = csv.reader(csvfile, delimiter=',')
 	maxrecs = sum(1 for _ in readCSV)
 
+count = 0
 with open('ecoli.csv', 'r') as csvfile:
 	readCSV = csv.reader(csvfile, delimiter=',')
-  for i in range (0, maxrecs):
-    if i >= maxrecs-daynum+4:
-      total_cfu_ecoli[maxrecs-daynum+4+i] = float(row[2])
-      reporting_date[maxrecs-daynum+4+i] = datetime.strptime(row[0],'%Y-%m-%d').date()
+	for row in readCSV:
+		if count >= maxrecs-daynum+4:
+			total_cfu_ecoli[count-maxrecs+daynum-4] = float(row[2])
+			reporting_date[count-maxrecs+daynum-4] = datetime.strptime(row[0],'%Y-%m-%d').date()
+		print("Count: "+ str(count) + " Date: " + row[0] + " Total CFU Ecoli: " + row[2] + " Index: " + str(count-maxrecs+daynum-4))
+		count=count+1
+
+count = 0
 with open('ie.csv', 'r') as csvfile:
 	readCSV = csv.reader(csvfile, delimiter=',')
-  for i in range (0, maxrecs):
-    if i >= maxrecs-daynum+4:
-      total_cfu_ie[maxrecs-daynum+4+i] = float(row[2])
+	for row in readCSV:
+		if count >= maxrecs-daynum+5:
+			total_cfu_ie[count-maxrecs+daynum-4] = float(row[2])
+		count=count+1
 
 # setup date range
 reporting_start = reporting_date[0] +timedelta(8)
-reporting_end = reporting_start + timedelta(12)
+reporting_end = reporting_start + timedelta(3)
+print("Start: " + str(reporting_start))
 for i in range (daynum-4,daynum):
-	reporting_date[i] = reporting_start + timedelta(i)
+	reporting_date[i] = reporting_start + timedelta(i-daynum+4)
 
 # get range date strings for last daynum days - has to be day before for mindate and day after for maxdate
-from datetime import date, timedelta
 mindate = str(reporting_start - timedelta(2))
-min30date = str(reporting_start - timedelta(31)) #get extra 30 days data for dryday calc
+min30date = str(reporting_start - timedelta(39)) #get extra 30 plus 8 for calc days data for dryday calc
 maxdate = str(reporting_end)
 
 # Get last proxy values
@@ -183,7 +190,7 @@ with open('proxies.csv', 'r') as csvfile:
 	for row in readCSV:
 		if proxy_count > 0: #ignore header row
 			proxy_date = datetime.strptime(row[0],'%Y-%m-%d').date()
-			proxy_index = (proxy_date - reporting_start).days
+			proxy_index = (proxy_date - reporting_start).days + 8
 			if proxy_index >= 0 and proxy_index <= daynum:
 				drains[proxy_index] = float(row[1])
 				urban[proxy_index] = float(row[2])
@@ -212,21 +219,21 @@ except json.JSONDecodeError as e:
 # print("Ambleside forecast precipitation, solar and wind direction for next 4 days")
 for i in range(daynum-6,daynum):
 	if json_error == 0:
-		daydate=json_data["days"][i]["datetime"]
-		daysolar[i]=json_data["days"][i]["solarenergy"]
-		daywind[i]=json_data["days"][i]["winddir"]
-    cumrain[i]=json_data["days"][i]["precip"]
+		daydate=json_data["days"][i-daynum+6]["datetime"]
+		daysolar[i]=json_data["days"][i-daynum+6]["solarenergy"]
+		daywind[i]=json_data["days"][i-daynum+6]["winddir"]
+		cumrain[i]=json_data["days"][i-daynum+6]["precip"]
 	else:
 		daydate = reporting_date[i]
 		daymonth = daydate.month
 		daysolar[i] = solar_energy[daymonth-1] # average solar energy for month
 		daywind[i] = 210 # wind from SW
-    cumrain[i] = 0
+		cumrain[i] = 0
 
 # calculate visitor numbers - note calculation based on last two days' sunshine
-if i > daynum-5	
-  visitor[i] = calc_visitor((reporting_end - timedelta(daynum-i)), (daysolar[i]+daysolar[i-1]))
-#  print(daydate + " : Solar: " + str(daysolar[i-1]) + " : Wind: " + str(daywind[i-1]) + " : Tourist: " + str(visitor[i-1]))
+	if i > daynum-5:
+		visitor[i] = calc_visitor((reporting_date[i]), (daysolar[i]+daysolar[i-1]))
+		print(daydate + " Cumrain " + str(cumrain[i]) + " : Solar: " + str(daysolar[i-1]) + " : Wind: " + str(daywind[i-1]) + " : Tourist: " + str(visitor[i-1]))
 
 # Hourly rainfall taken from visualcrossing
 
@@ -243,13 +250,12 @@ except json.JSONDecodeError as e:
 
 # print("Ambleside forecast hourly precipitation, for next 4 days")
 for i in range(daynum-6,daynum):
-  for j in range (0,24):
-  	if json_error == 0:
-      hourlyrain=json_data["days"][i]["hours"][j]["precip"]
-			if hourlyrain > peak15minraintrigger:
-						peakrain[i] = peakrain[i] + hourlyrain - peak15minraintrigger
-
-#		print("Day: " + daydate + " Total: " + str(round(cumrain[i],2)) + " Peak:" + str(round(peakrain[i],2)) )
+	for j in range (0,24):
+		if json_error == 0:
+			hourlyrain=json_data["days"][i-6]["hours"][j]["precip"]
+			if hourlyrain > peak15minraintrigger and i>daynum-5:
+				peakrain[i] = peakrain[i] + hourlyrain - peak15minraintrigger
+	print("Day: " + str(reporting_date[i]) + " Peak:" + str(round(peakrain[i],2)) )
 
 # get last 30 days beyond last day data to check for dry days
 url = "https://environment.data.gov.uk/hydrology/id/measures/83e1eafc-df1d-4378-a288-16d22bec4945-rainfall-t-86400-mm-qualified/readings.json?min-date=" + min30date + "&max-date=" + maxdate
@@ -266,18 +272,18 @@ except json.JSONDecodeError as e:
 # print ("Daily rain data")
 
 if json_error == 0:
-	for i in range(0,30+daynum-2):
-		daydate=json_data["items"][i-report_num]["date"]
-		dayrain[i]=json_data["items"][i-report_num]["value"]
+	for i in range(0,35): # last two records dont exist
+		daydate=json_data["items"][i]["date"]
+		dayrain[i]=json_data["items"][i]["value"]
 
-for i in range (daynum-6,daynum)
-  dayrain[30+i] = cumrain[i]
+for i in range (daynum-6,daynum):
+	dayrain[30+i] = cumrain[i]
 
 for i in range (0,daynum):
 	dr_day = 0
-	if dayrain[30+i-1] > manure_dry_day:
-		for j in range (1,30):
-			if dayrain[30+i-1-j]<=manure_dry_day:
+	if dayrain[29+i] > manure_dry_day: #if day is wet then count dry days before
+		for j in range (1,29):
+			if dayrain[29+i-j]<=manure_dry_day:
 				dr_day=dr_day+1
 			else:
 				break
@@ -285,60 +291,16 @@ for i in range (0,daynum):
 	else:
 		dry_day[i] = 0
 
-for i in range (0,daynum): # work backwards from current date - 1
+for i in range (1,daynum-1): # work backwards from current date - 1
 	if dry_day[daynum-i] < dry_day[daynum-1-i]: # if day before is larger then duplicate 
 		dry_day[daynum-i] = dry_day[daynum-1-i] # forumlae work on two days for dry day
+	print (str(reporting_date[daynum-i]) + "Dry days" + str(dry_day[daynum-i]))
 
-# Windermere temperature taken from the Leven
-url = "https://environment.data.gov.uk/hydrology/id/measures/E08160A-temp-i-subdaily-C/readings.json?min-date=" + mindate + "&max-date=" + maxdate
-
-data = requests.get(url)
-json_error = 0
-try: # Miss out if decode error
-    json_data = data.json()
-except json.JSONDecodeError as e:
-    json_error = 1	
-    overall_json_error = 1
-    print("Windermere temperature JSON error: " + str(e))
-
-# hourly data so need to average over 24 entries
-# print("Windermere temperature for last " + str(daynum) + " days")
-range_index = report_num*24 # count to allow for a missing record - needs to start at report number
-for i in range(daynum-6,daynum):
-	if json_error == 0:
-		daydate=json_data["items"][i*24-range_index]["date"]
-		cumtemp = 0
-		reccount = 0
-		for j in range(0,24):
-			if json_data["items"][i*24+j-range_index]["date"] == daydate:
-				cumtemp=cumtemp+json_data["items"][i*24+j-range_index]["value"]
-				reccount = reccount + 1
-			else:
-				range_index = range_index + 1
-				break
-
-		watertemp[i] = cumtemp/reccount
-
-#		print(daydate + " : " + str(round(watertemp[i],2)))
-	else:
-		watertemp[i] = 10 # in the event of no reads set it to 10
-
-# calculate inactivation
+# set inactivation to calculated level from proxies
 for i in range(daynum-4,daynum):
-	if daysolar[i]<=k20_sunny_day*k20_slope:
-		k20_ecoli = k20_dull_ecoli
-		k20_ie = k20_dull_ie
-	elif daysolar[i]>k20_sunny_day:
-		k20_ecoli = k20_sunny_ecoli
-		k20_ie = k20_sunny_ie
-	else:
-		k20_ecoli = k20_dull_ecoli+(k20_sunny_ecoli-k20_dull_ecoli)*(daysolar[i]-k20_sunny_day*k20_slope)/(k20_sunny_day*(1-k20_slope))
-		k20_ie = k20_dull_ie+(k20_sunny_ie-k20_dull_ie)*(daysolar[i]-k20_sunny_day*k20_slope)/(k20_sunny_day*(1-k20_slope))
-	
-	inactive_ecoli[i] = math.exp(-1*q10_ecoli**((watertemp[i]-20)/10)*k20_ecoli)
-	inactive_ie[i] = math.exp(-1*q10_ie**((watertemp[i]-20)/10)*k20_ie)
-
-#	print ("Date: " + str(reporting_date[i]) + " Inactivation e.Coli " + str(round(inactive_ecoli[i],2)) + " Inactivation IE " + str(round(inactive_ie[i],2)))
+	inactive_ecoli[i] = inactive_ecoli[7]
+	inactive_ie[i] = inactive_ie[7]
+	print ("Date: " + str(reporting_date[i]) + " Inactivation e.Coli " + str(round(inactive_ecoli[i],2)) + " Inactivation IE " + str(round(inactive_ie[i],2)))
 	
 # Estimate UU Storm overflow
 
@@ -402,7 +364,7 @@ for i in range (daynum-4,daynum):
 				overflow_proxy[i] = overflow_proxy[i] + 1 - overflow[j][0].hour/24
 			else: # ends on day
 				overflow_proxy[i] = overflow_proxy[i] + overflow[j][1].hour/24
-#	print ("Day: " + str(check_date) + " Overflow CFU " + str(round(overflow_proxy[i],2)))
+	print ("Day: " + str(check_date) + " Overflow CFU " + str(round(overflow_proxy[i],2)))
 
 # Calculate proxies in range of report_num to daynum
 for i in range(daynum-4,daynum):
@@ -411,24 +373,9 @@ for i in range(daynum-4,daynum):
 	rural_ec[i] = cumrain[i] * manure_ecoli[dry_day[i]]
 	rural_ie[i] = cumrain[i] * manure_ie[dry_day[i]]
 	if daywind[i]>= wind_from and daywind[i]<= wind_to:
-		overflow_proxy[i] = storm_cfu/flow[i]*overflow_proxy[i]
+		overflow_proxy[i] = storm_cfu/10*overflow_proxy[i]
 	else:
 		overflow_proxy[i] = 0
-
-if overall_json_error == 0: # only update proxies if all json queries were successful
-	with open("proxies.csv", "w") as f:
-		writer = csv.writer(f)
-		writer.writerow(["Date","Drains","Urban","Storm","Rural EC","Rural IE","Recreation","EC Active","IE Active"])
-		for i in range(0,daynum):
-			writer.writerow ([reporting_date[i], round(drains[i],4), round(urban[i],4), int(round(overflow_proxy[i],0)), round(rural_ec[i],4), round(rural_ie[i],4), round(visitor[i],4), round(inactive_ecoli[i],4), round(inactive_ie[i],4)] )
-		f.close()
-else:
-	with open("proxies_error.csv", "w") as f:
-		writer = csv.writer(f)
-		writer.writerow(["Date","Drains","Urban","Storm","Rural EC","Rural IE","Recreation","EC Active","IE Active"])
-		for i in range(0,daynum):
-			writer.writerow ([reporting_date[i], round(drains[i],4), round(urban[i],4), int(round(overflow_proxy[i],0)), round(rural_ec[i],4), round(rural_ie[i],4), round(visitor[i],4), round(inactive_ecoli[i],4), round(inactive_ie[i],4)] )
-		f.close()
 
 	
 # Calculate Cfu loads for e.coli
@@ -452,10 +399,8 @@ for i in range (daynum-4,daynum):
 		total_cfu_ecoli[i] = total_cfu_load_ecoli[i]
 	else:
 		total_cfu_ecoli[i] = total_cfu_ecoli[i-1]*inactive_ecoli[i] + total_cfu_load_ecoli[i] #inactivate bacteria
-	if measurements[i][0] - total_cfu_ecoli[i] > pollution_limit:
-		total_cfu_ecoli[i] = (measurements[i][0]+ecoli_const)/ecoli_slope  # set ecoli to measurement if gap is greater than pollution limit
 
-with open("ecoli.csv","w") as f:
+with open("ecoli_test.csv","w") as f:
 	writer=csv.writer(f)
 	writer.writerow(["Date","Ecoli Load","Ecoli Cumulative"])
 	for i in range (0,daynum):
@@ -488,10 +433,8 @@ for i in range (daynum-4,daynum):
 		total_cfu_ie[i] = total_cfu_load_ie[i]
 	else:
 		total_cfu_ie[i] = total_cfu_ie[i-1]*inactive_ie[i] + total_cfu_load_ie[i] #inactivate bacteria
-	if measurements[i][1] - total_cfu_ie[i] > pollution_limit:
-		total_cfu_ie[i] = (measurements[i][1]+ie_const)/ie_slope # set ie to measurement if gap is greater than pollution limit
 
-with open("ie.csv","w") as f:
+with open("ie_test.csv","w") as f:
 	writer=csv.writer(f)
 	writer.writerow(["Date","IE Load","IE Cumulative"])
 	for i in range (0,daynum):
