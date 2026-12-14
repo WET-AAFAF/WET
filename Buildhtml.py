@@ -54,24 +54,25 @@ with open('status.csv', 'r') as csvfile:
 
 ignore_header = 1
 count=0
+temp_date = date.today()
 future_records = 4
 status_future_table = [["" for _ in range(2)] for _ in range(future_records)]
 status_future_table_full = [["" for _ in range(4)] for _ in range(future_records)]
 
 with open('status_future.csv', 'r') as csvfile:
-
-	readCSV = csv.reader(csvfile, delimiter=',')
-	for row in readCSV:
-		if ignore_header == 0:
-			status_future_table[count][0] = date.strptime(row[0],'%Y-%m-%d')
-			status_future_table[count][1] = row[7]
-			status_future_table_full[count][0] = date.strptime(row[0],'%Y-%m-%d')
-			status_future_table_full[count][1] = row[7]
-			status_future_table_full[count][2] = row[3]
-			status_future_table_full[count][3] = row[6]
-			count = count + 1
-		else:
-			ignore_header = 0
+    readCSV = csv.reader(csvfile, delimiter=',')
+    for row in readCSV:
+        if ignore_header == 0:
+            temp_date = date.strptime(row[0],'%Y-%m-%d')
+            status_future_table[count][0] = date.strftime(temp_date,"%d-%m-%y")
+            status_future_table[count][1] = row[7]
+            status_future_table_full[count][0] = date.strftime(temp_date,"%d-%m-%y")
+            status_future_table_full[count][1] = row[7]
+            status_future_table_full[count][2] = row[3]
+            status_future_table_full[count][3] = row[6]
+            count = count + 1
+        else:
+            ignore_header = 0
 
 plt.plot(record_date,ec_95th, 'b' , label = "Modelled values")
 plt.plot(record_date,ec_excellent, 'g' , label = "Excellent/Good Threshold")
