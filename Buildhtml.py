@@ -55,7 +55,9 @@ with open('status.csv', 'r') as csvfile:
 ignore_header = 1
 count=0
 future_records = 4
-status_future_table = [["" for _ in range(4)] for _ in range(future_records)]
+status_future_table = [["" for _ in range(2)] for _ in range(future_records)]
+status_future_table_full = [["" for _ in range(4)] for _ in range(future_records)]
+
 with open('status_future.csv', 'r') as csvfile:
 
 	readCSV = csv.reader(csvfile, delimiter=',')
@@ -63,8 +65,10 @@ with open('status_future.csv', 'r') as csvfile:
 		if ignore_header == 0:
 			status_future_table[count][0] = date.strptime(row[0],'%Y-%m-%d')
 			status_future_table[count][1] = row[7]
-			status_future_table[count][2] = row[3]
-			status_future_table[count][3] = row[6]
+			status_future_table_full[count][0] = date.strptime(row[0],'%Y-%m-%d')
+			status_future_table_full[count][1] = row[7]
+			status_future_table_full[count][2] = row[3]
+			status_future_table_full[count][3] = row[6]
 			count = count + 1
 		else:
 			ignore_header = 0
@@ -119,7 +123,7 @@ fig.autofmt_xdate()
 plt.savefig('ie_90th')
 plt.clf()
 
-def generate_status_html(logo_url, top_announcement, latest_date, latest_status, intro_paragraphs, pre_graph_paragraphs, middle_paragraphs, end_paragraphs, image_paths, headers, rows, future_rows):
+def generate_status_html(logo_url, top_announcement, latest_date, latest_status, intro_paragraphs, pre_graph_paragraphs, middle_paragraphs, end_paragraphs, image_paths, headers, future_headers, rows, future_rows):
     imgs = (image_paths + ["", "", "", ""])[:4]
 
     # Color mapping for table cells: (background_color, text_color)
@@ -174,7 +178,7 @@ def generate_status_html(logo_url, top_announcement, latest_date, latest_status,
         '      <tr style="background-color: #f2f2f2; font-weight: bold;">'
     ])
 
-    for header in headers:
+    for header in future_headers:
         html.append(f'        <th style="border: 2pt solid black; padding: 8px;">{header}</th>')
     
     html.extend(['      </tr>', '    </thead>', '    <tbody>'])
@@ -335,6 +339,8 @@ images = [
 ]
 
 table_headers = ["Date", "Overall Status", "e.Coli Status", "Enterococcus Status"]
+table_future_headers = ["Date", "Overall Status"]
+
 
 html_output = generate_status_html(
     wet_logo,
@@ -347,11 +353,221 @@ html_output = generate_status_html(
 	end_text,
     images,
     table_headers,
+    table_future_headers,
     status_table,
     status_future_table
 )
 
 # Save to an HTML file to view in your browser
 with open("status_report.html", "w", encoding="utf-8") as file:
+    file.write(html_output)
+
+def generate_status_html_1(latest_date, latest_status):
+
+    # Color mapping for table cells: (background_color, text_color)
+    styles = {
+        "EXCELLENT": ("#d4edda", "#155724"),     # Light green bg, dark green text
+        "GOOD": ("#fff3cd", "#856404"),  # Light amber bg, dark amber text
+        "MODERATE": ("#f8d7da", "#721c24"),      # Light red bg, dark red text
+        "POOR": ("#f8d7da", "#721c24")      # Light red bg, dark red text
+    }
+
+    # Get text color for the programmable latest status line
+    status_clean = str(latest_status).strip().upper()
+    badge_bg, status_text_color = styles.get(status_clean, ("#ffffff", "#222222"))
+
+    # 1. Start wrapper and add status
+    html = [
+        '<div style="font-family: Arial, sans-serif; max-width: 900px; margin: 0 auto; color: #222222;">',
+        '  <div style="margin-bottom: 24px; line-height: 1.6; font-size: 15px; text-align: left;">'
+    ]
+   
+    html.extend([
+        f'    <p style="margin: 0 0 6px 0; font-size: 16px;">On <strong>{latest_date}</strong> the result of the model output was:</p>',
+        f'    <p style="margin: 0; text-align: center; font-size: 40px; font-weight: bold; color: {status_text_color};">{status_clean}</p>',
+        '  </div>',
+        '</div>'
+    ])
+
+    return "\n".join(html)
+
+html_output = generate_status_html_1(
+    latest_test_date,
+    latest_test_result,
+)
+
+# Save to an HTML file to view in your browser
+with open("status_report_1.html", "w", encoding="utf-8") as file:
+    file.write(html_output)
+
+def generate_status_html_2(middle_paragraphs, headers, rows, future_rows):
+    # Color mapping for table cells: (background_color, text_color)
+    styles = {
+        "EXCELLENT": ("#d4edda", "#155724"),     # Light green bg, dark green text
+        "GOOD": ("#fff3cd", "#856404"),  # Light amber bg, dark amber text
+        "MODERATE": ("#f8d7da", "#721c24"),      # Light red bg, dark red text
+        "POOR": ("#f8d7da", "#721c24")      # Light red bg, dark red text
+    }
+
+    # 1. Start wrapper 
+    html = [
+        '<div style="font-family: Arial, sans-serif; max-width: 900px; margin: 0 auto; color: #222222;">'
+    ]
+
+      # 5. Build the Future Status Table
+    html.extend([
+        '  <table style="border-collapse: collapse; width: 100%; text-align: center;">',
+        '    <thead>',
+        '      <tr style="background-color: #f2f2f2; font-weight: bold;">'
+    ])
+
+    for header in headers:
+        html.append(f'        <th style="border: 2pt solid black; padding: 8px;">{header}</th>')
+    
+    html.extend(['      </tr>', '    </thead>', '    <tbody>'])
+
+    for row in future_rows:
+        html.append('      <tr>')
+        for index, cell in enumerate(row):
+            value = str(cell).strip().upper()
+            
+            if index > 0 and value in styles:
+                bg_color, text_color = styles[value]
+                cell_style = (
+                    f"border: 2pt solid black; padding: 8px; font-weight: bold; "
+                    f"background-color: {bg_color}; color: {text_color};"
+                )
+            else:
+                cell_style = "border: 2pt solid black; padding: 8px;"
+                
+            html.append(f'        <td style="{cell_style}">{cell}</td>')
+        html.append('      </tr>')
+
+    html.extend([
+        '    </tbody>',
+        '  </table>',
+    ])
+
+ 	# Add the middle paragraph
+    html.extend([
+		'  <div style="margin-bottom: 24px; line-height: 1.6; font-size: 15px; text-align: left;">'
+    ])
+
+    for paragraph in middle_paragraphs:
+        html.append(f'    <p style="margin: 0 0 12px 0;">{paragraph}</p>')
+
+    html.append('  </div>')
+
+    # 5. Build the Status Table
+    html.extend([
+        '  <table style="border-collapse: collapse; width: 100%; text-align: center;">',
+        '    <thead>',
+        '      <tr style="background-color: #f2f2f2; font-weight: bold;">'
+    ])
+
+    for header in headers:
+        html.append(f'        <th style="border: 2pt solid black; padding: 8px;">{header}</th>')
+    
+    html.extend(['      </tr>', '    </thead>', '    <tbody>'])
+
+    for row in rows:
+        html.append('      <tr>')
+        for index, cell in enumerate(row):
+            value = str(cell).strip().upper()
+            
+            if index > 0 and value in styles:
+                bg_color, text_color = styles[value]
+                cell_style = (
+                    f"border: 2pt solid black; padding: 8px; font-weight: bold; "
+                    f"background-color: {bg_color}; color: {text_color};"
+                )
+            else:
+                cell_style = "border: 2pt solid black; padding: 8px;"
+                
+            html.append(f'        <td style="{cell_style}">{cell}</td>')
+        html.append('      </tr>')
+
+    html.extend([
+        '    </tbody>',
+        '  </table>',
+    ])
+    html.extend([
+        '</div>'
+    ])
+
+    return "\n".join(html)
+
+html_output = generate_status_html_2(
+    middle_text,
+    table_headers,
+    status_table,
+    status_future_table_full
+)
+
+# Save to an HTML file to view in your browser
+with open("status_report_2.html", "w", encoding="utf-8") as file:
+    file.write(html_output)
+
+
+def generate_status_html_3(headers, future_rows):
+    # Color mapping for table cells: (background_color, text_color)
+    styles = {
+        "EXCELLENT": ("#d4edda", "#155724"),     # Light green bg, dark green text
+        "GOOD": ("#fff3cd", "#856404"),  # Light amber bg, dark amber text
+        "MODERATE": ("#f8d7da", "#721c24"),      # Light red bg, dark red text
+        "POOR": ("#f8d7da", "#721c24")      # Light red bg, dark red text
+    }
+    # 1. Start wrapper 
+    html = [
+        '<div style="font-family: Arial, sans-serif; max-width: 900px; margin: 0 auto; color: #222222;">'
+    ]
+
+      # 5. Build the Future Status Table
+    html.extend([
+        '  <table style="border-collapse: collapse; width: 100%; text-align: center;">',
+        '    <thead>',
+        '      <tr style="background-color: #f2f2f2; font-weight: bold;">'
+    ])
+
+    for header in headers:
+        html.append(f'        <th style="border: 2pt solid black; padding: 8px;">{header}</th>')
+    
+    html.extend(['      </tr>', '    </thead>', '    <tbody>'])
+
+    for row in future_rows:
+        html.append('      <tr>')
+        for index, cell in enumerate(row):
+            value = str(cell).strip().upper()
+            
+            if index > 0 and value in styles:
+                bg_color, text_color = styles[value]
+                cell_style = (
+                    f"border: 2pt solid black; padding: 8px; font-weight: bold; "
+                    f"background-color: {bg_color}; color: {text_color};"
+                )
+            else:
+                cell_style = "border: 2pt solid black; padding: 8px;"
+                
+            html.append(f'        <td style="{cell_style}">{cell}</td>')
+        html.append('      </tr>')
+
+    html.extend([
+        '    </tbody>',
+        '  </table>',
+    ])
+
+    html.extend([
+         '</div>'
+    ])
+
+    return "\n".join(html)
+ 
+html_output = generate_status_html_3(
+table_future_headers,
+status_future_table
+)
+
+# Save to an HTML file to view in your browser
+with open("status_report_3.html", "w", encoding="utf-8") as file:
     file.write(html_output)
 
