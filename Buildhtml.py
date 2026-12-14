@@ -7,7 +7,6 @@ fig, ax = plt.subplots()
 # 2026-01-09,6,4,EXCELLENT,1,1,EXCELLENT,EXCELLENT
 
 count = 0
-table_count = 0
 ignore_header = 1
 table_length = 30 
 future_records = 4
@@ -16,7 +15,8 @@ with open('status.csv', 'r') as csvfile:
 	readCSV = csv.reader(csvfile, delimiter=',')
 	maxrecs = sum(1 for _ in readCSV)
 
-record_date = [date.today()] * (maxrecs-1)
+table_count = table_length-1
+record_date = [date.today()] * (maxrecs-1) # -1 as ignore header row
 ec_95th = [0] * (maxrecs-1)
 ec_90th = [0] * (maxrecs-1)
 ie_95th = [0] * (maxrecs-1)
@@ -28,7 +28,7 @@ ie_excellent = [200] * (maxrecs-1)
 ie_good = [400] * (maxrecs-1)
 ie_moderate = [330] * (maxrecs-1)
 
-status_table = [["" for _ in range(4)] for _ in range(table_length)]
+status_table = [["" for _ in range(4)] for _ in range(table_length+1)]
 
 with open('status.csv', 'r') as csvfile:
 
@@ -45,7 +45,7 @@ with open('status.csv', 'r') as csvfile:
 				status_table[table_count][1] = row[7]
 				status_table[table_count][2] = row[3]
 				status_table[table_count][3] = row[6]
-				table_count = table_count + 1
+				table_count = table_count - 1
 
 			final_status = row[7]
 			count = count + 1
