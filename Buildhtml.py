@@ -306,21 +306,21 @@ latest_test_result = final_status  # Change to "PASS", "CAUTION", or "FAIL"
 intro_text = [
     "Waterhead is not currently designated as a bathing water site, and there is no designated bathing water anywhere in the northern basin of the lake, so the Environment Agency do not routinely test the quality of the water here. However, the area of the lake close to Waterhead is used for many water activities.",
     "The WET Project was therefore set up by local volunteers to provide information to water users.",
-    "The UK system for bathing water quality is based on average results over four years, so whilst it gives an indication of whether the spot is normally in a suitable condition for bathing, it does not provide easily-accessible information on the current situation. The WET Project has modified this methodology using a rolling window of 8 days of modelled output to generate an immediate quality estimate",
-    "By feeding in forecast data for today and the next three days, then an prediction of the likely bathing water quality can be made, as shown below"
+    "The UK system for bathing water quality is based on average results over four years, so whilst it gives an indication of whether the spot is normally in a suitable condition for bathing, it does not provide easily-accessible information on the current situation. The WET Project has modified this methodology using a rolling window of 8 days of modelled output to generate an contemporaneous quality estimate",
+    "<br>A result of EXCELLENT suggests that Waterhead is safe to swim on the day modelled.",
+    "A result of GOOD suggests that Waterhead is generally safe to swim on the day modelled, but caution would be advised for children, the elderly, or those with compromised health",
+    "A result of MODERATE or POOR suggests that Waterhead is unsafe to swim on the day modelled",
+    "<br>By feeding in forecast weather data for today and the next three days, then an prediction of the upcoming likely bathing water quality can be made, as shown below"
   ]
 
 middle_text = [
-	"The table below summarises the last 30 days of results from the model.",
-    "A result of EXCELLENT suggests that Waterhead was safe to swim on the day modelled.",
-    "A result of GOOD suggests that Waterhead was generally safe to swim on the day modelled, but caution would be advised for children, the elderly, or those with compromised health",
-    "A result of MODERATE or POOR suggests that Waterhead was unsafe to swim on the day modelled"
+	"The table below summarises the last 30 days of results from the model."
 ]
 
 pre_graph_text = [
-  "The graphs below represent the model results based on the 2026 WET Project testing. Results are updated daily based on that rolling 8-day calculation."
-
+  "<br>The graphs below represent the model results for the last year based on the 2026 WET Project testing. Results are updated daily based on that rolling 8-day calculation."
 ]
+
 end_text = [
 	"<br> To contact the WET project please email : WET@aafaf.uk",
     "With grateful thanks to our funders - Lakes Parish Council and the Penny Conservation Charity"
