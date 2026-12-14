@@ -26,8 +26,11 @@ jobs:
       - name: Install requests
         run: pip install requests
 
-      - name: Run Python script
+      - name: Run Python script to Get values
         run: python Getvalues.py
+
+      - name: Run Python script to predict future levels
+        run: python Predictbacteria.py
 
       - name: Generate HTML page from output
         run: python Buildhtml.py
