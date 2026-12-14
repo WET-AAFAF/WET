@@ -151,7 +151,7 @@ def generate_status_html(logo_url, top_announcement, latest_date, latest_status,
         ])
     
     html.extend([
-        f'    <p style="margin: 0 0 6px 0; font-size: 16px;">On <strong>{latest_date}</strong> the result of the water quality test was:</p>',
+        f'    <p style="margin: 0 0 6px 0; font-size: 16px;">On <strong>{latest_date}</strong> the result of the model output was:</p>',
         f'    <p style="margin: 0; text-align: center; font-size: 40px; font-weight: bold; color: {status_text_color};">{status_clean}</p>',
         '  </div>',
 
