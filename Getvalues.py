@@ -1,6 +1,7 @@
 import json,requests, time, math, csv, statistics
 from datetime import datetime 
 from datetime import date, timedelta
+from collections import defaultdict
 
 #set global variables
 peak15minraintrigger = 1.48 # min rainfall in 15 min to count as peak
@@ -278,27 +279,20 @@ except json.JSONDecodeError as e:
     overall_json_error = 1
     print("Windermere temperature JSON error: " + str(e))
 
-# hourly data so need to average over 24 entries
-# print("Windermere temperature for last " + str(daynum) + " days")
-range_index = report_num*24 # count to allow for a missing record - needs to start at report number
+# hourly data - group readings by date and average them so missing or extra records can't knock the indexing out of step
+temps_by_day = defaultdict(list)
+if json_error==0:
+	for item in json_data["items"]:
+		if "value" in item:
+			temps_by_day[item["date"]].append(item["value"])
+last_temp = 10 # default if no reads
 for i in range(report_num,daynum):
-	if json_error == 0:
-		daydate=json_data["items"][i*24-range_index]["date"]
-		cumtemp = 0
-		reccount = 0
-		for j in range(0,24):
-			if json_data["items"][i*24+j-range_index]["date"] == daydate:
-				cumtemp=cumtemp+json_data["items"][i*24+j-range_index]["value"]
-				reccount = reccount + 1
-			else:
-				range_index = range_index + 1
-				break
-
-		watertemp[i] = cumtemp/reccount
-
-#		print(daydate + " : " + str(round(watertemp[i],2)))
+	readings = temps_by_day.get(str(reporting_date[i]))
+	if readings:
+		watertemp[i] = sum(readings)/len(readings)
+		last_temp = watertemp[i]
 	else:
-		watertemp[i] = 10 # in the event of no reads set it to 10
+		watertemp[i] = last_temp
 
 # Wind and Solar taken from visualcrossing
 
@@ -605,7 +599,7 @@ eightday_95th_ie = [0] * (daynum+1)
 status_ecoli = [""] * (daynum+1)
 # status_mean_ie = [""] * (daynum+1)
 # status_90th_ie = [""] * (daynum+1)
-status_ie = [""} * (daynum+1)
+status_ie = [""] * (daynum+1)
 
 with open("status.csv","w") as f:
 	writer=csv.writer(f)
@@ -637,9 +631,9 @@ with open("status.csv","w") as f:
 			status_ecoli[i] = "EXCELLENT"
 		elif eightday_95th_ecoli[i] < good_ecoli:
 			status_ecoli[i] = "GOOD"
-		elif eightday_90th_ecoli < moderate_ecoli:
+		elif eightday_90th_ecoli[i] < moderate_ecoli:
 			status_ecoli[i] = "MODERATE"
-		else
+		else:
 			status_ecoli[i] = "POOR"
 			
 #		eightday_mean_ie[i] = 10**statistics.mean(eightday_score_ie)
@@ -662,9 +656,9 @@ with open("status.csv","w") as f:
 			status_ie[i] = "EXCELLENT"
 		elif eightday_95th_ie[i] < good_ie:
 			status_ie[i] = "GOOD"
-		elif eightday_90th_ie < moderate_ie:
+		elif eightday_90th_ie[i] < moderate_ie:
 			status_ie[i] = "MODERATE"
-		else
+		else:
 			status_ie[i] = "POOR"
 				
 #		if status_mean_ecoli[i] == "FAIL" or status_stv_ecoli[i] == "FAIL" or status_mean_ie[i] == "FAIL" or status_stv_ie[i] == "FAIL":

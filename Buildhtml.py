@@ -3,8 +3,8 @@ from datetime import datetime, date, timedelta
 import matplotlib.pyplot as plt
 fig, ax = plt.subplots()
 
-#Date,EC Mean,EC Mean Status,EC STV,EC STV Status,IE Mean,IE Mean Status,IE STV,IE STV Status,Overall Status
-#2026-01-09,1.66 ,PASS,4.43,PASS,2.22 ,PASS,7.9,PASS,PASS
+# Date,EC 95th,EC 90th,EC Status,IE 95th,IE 90th,IE Status,Overall Status
+# 2026-01-09,6,4,EXCELLENT,1,1,EXCELLENT,EXCELLENT
 
 count = 0
 table_count = 0
@@ -16,20 +16,18 @@ with open('status.csv', 'r') as csvfile:
 	maxrecs = sum(1 for _ in readCSV)
 
 record_date = [date.today()] * (maxrecs-1)
-ec_mean = [0] * (maxrecs-1)
-ec_stv = [0] * (maxrecs-1)
-ie_mean = [0] * (maxrecs-1)
-ie_stv = [0] * (maxrecs-1)
-ec_mean_caution = [100] * (maxrecs-1)
-ec_mean_fail = [126] * (maxrecs-1)
-ec_stv_caution = [320] * (maxrecs-1)
-ec_stv_fail = [410] * (maxrecs-1)
-ie_mean_caution = [30] * (maxrecs-1)
-ie_mean_fail = [35] * (maxrecs-1)
-ie_stv_caution = [110] * (maxrecs-1)
-ie_stv_fail = [130] * (maxrecs-1)
+ec_95th = [0] * (maxrecs-1)
+ec_90th = [0] * (maxrecs-1)
+ie_95th = [0] * (maxrecs-1)
+ie_90th = [0] * (maxrecs-1)
+ec_excellent = [500] * (maxrecs-1)
+ec_good = [1000] * (maxrecs-1)
+ec_moderate = [900] * (maxrecs-1)
+ie_excellent = [200] * (maxrecs-1)
+ie_good = [400] * (maxrecs-1)
+ie_moderate = [330] * (maxrecs-1)
 
-status_table = [["" for _ in range(6)] for _ in range(table_length)]
+status_table = [["" for _ in range(4)] for _ in range(table_length)]
 
 with open('status.csv', 'r') as csvfile:
 
@@ -37,74 +35,70 @@ with open('status.csv', 'r') as csvfile:
 	for row in readCSV:
 		if ignore_header == 0:
 			record_date[count] = date.strptime(row[0],'%Y-%m-%d')
-			ec_mean[count] = float(row[1])
-			ec_stv[count] = float(row[3])
-			ie_mean[count] = float(row[5])
-			ie_stv[count] = float(row[7])
+			ec_95th[count] = float(row[1])
+			ec_90th[count] = float(row[2])
+			ie_95th[count] = float(row[4])
+			ie_90th[count] = float(row[5])
 			if record_date[count] >= date.today() - timedelta(table_length):
 				status_table[table_count][0] = date.strftime(record_date[count],"%d-%m-%y")
-				status_table[table_count][1] = row[9]
-				status_table[table_count][2] = row[2]
-				status_table[table_count][3] = row[4]
-				status_table[table_count][4] = row[6]
-				status_table[table_count][5] = row[8]
+				status_table[table_count][1] = row[7]
+				status_table[table_count][2] = row[3]
+				status_table[table_count][3] = row[6]
 				table_count = table_count + 1
 
-			final_status = row[9]
+			final_status = row[7]
 			count = count + 1
 		else:
 			ignore_header = 0
 
-plt.plot(record_date,ec_mean, 'b' , label = "Modelled values")
-plt.plot(record_date,ec_mean_caution, 'y' , label = "Caution Threshold")
-plt.plot(record_date,ec_mean_fail, 'r' , label = "Fail Threshold")
+plt.plot(record_date,ec_95th, 'b' , label = "Modelled values")
+plt.plot(record_date,ec_excellent, 'g' , label = "Excellent/Good Threshold")
+plt.plot(record_date,ec_good, 'y' , label = "Good/Moderate Threshold")
 
 plt.xlabel('Date')
 plt.ylabel('Colony forming units per 100ml')
-plt.title('8 Day Rolling Model - Bathing Water Quality: e.Coli Mean')
+plt.title('8 Day Rolling Model - Bathing Water Quality: e.Coli 95th Percentile')
 plt.legend()
 fig.autofmt_xdate()
 
-plt.savefig('ecoli_mean')
+plt.savefig('ecoli_95th')
 plt.clf()
 
-plt.plot(record_date,ec_stv, 'b' , label = "Modelled values")
-plt.plot(record_date,ec_stv_caution, 'y' , label = "Caution Threshold")
-plt.plot(record_date,ec_stv_fail, 'r' , label = "Fail Threshold")
+plt.plot(record_date,ec_90th, 'b' , label = "Modelled values")
+plt.plot(record_date,ec_moderate, 'r' , label = "Moderate/Poor Threshold")
 
 plt.xlabel('Date')
 plt.ylabel('Colony forming units per 100ml')
-plt.title('8 Day Rolling Model - Bathing Water Quality: e.Coli STV-90')
+plt.title('8 Day Rolling Model - Bathing Water Quality: e.Coli 90th percentile')
 plt.legend()
 fig.autofmt_xdate()
 
-plt.savefig('ecoli_stv')
+plt.savefig('ecoli_90th')
 plt.clf()
 
-plt.plot(record_date,ie_mean, 'b' , label = "Modelled values")
-plt.plot(record_date,ie_mean_caution, 'y' , label = "Caution Threshold")
-plt.plot(record_date,ie_mean_fail, 'r' , label = "Fail Threshold")
+plt.plot(record_date,ie_95th, 'b' , label = "Modelled values")
+plt.plot(record_date,ie_excellent, 'g' , label = "Excellent/Good Threshold")
+plt.plot(record_date,ie_good, 'y' , label = "Good/Moderate Threshold")
 
 plt.xlabel('Date')
 plt.ylabel('Colony forming units per 100ml')
-plt.title('8 Day Rolling Model - Bathing Water Quality: Enterococcus Mean')
+plt.title('8 Day Rolling Model - Bathing Water Quality: Enterococcus 95th Percentile')
 plt.legend()
 fig.autofmt_xdate()
 
-plt.savefig('ie_mean')
+plt.savefig('ie_95th')
 plt.clf()
 
-plt.plot(record_date,ie_stv, 'b' , label = "Modelled values")
-plt.plot(record_date,ie_stv_caution, 'y' , label = "Caution Threshold")
-plt.plot(record_date,ie_stv_fail, 'r' , label = "Fail Threshold")
+plt.plot(record_date,ie_90th, 'b' , label = "Modelled values")
+plt.plot(record_date,ie_moderate, 'r' , label = "Moderate/Poor Threshold")
 
 plt.xlabel('Date')
 plt.ylabel('Colony forming units per 100ml')
-plt.title('8 Day Rolling Model - Bathing Water Quality: Enterococcus STV-90')
+plt.title('8 Day Rolling Model - Bathing Water Quality: Enterococcus 90th Percentile')
 plt.legend()
 fig.autofmt_xdate()
 
-plt.savefig('ie_stv')
+plt.savefig('ie_90th')
 plt.clf()
 
 def generate_status_html(logo_url, top_announcement, latest_date, latest_status, intro_paragraphs, middle_paragraphs, end_paragraphs, image_paths, headers, rows):
@@ -112,9 +106,10 @@ def generate_status_html(logo_url, top_announcement, latest_date, latest_status,
 
     # Color mapping for table cells: (background_color, text_color)
     styles = {
-        "PASS": ("#d4edda", "#155724"),     # Light green bg, dark green text
-        "CAUTION": ("#fff3cd", "#856404"),  # Light amber bg, dark amber text
-        "FAIL": ("#f8d7da", "#721c24")      # Light red bg, dark red text
+        "EXCELLENT": ("#d4edda", "#155724"),     # Light green bg, dark green text
+        "GOOD": ("#fff3cd", "#856404"),  # Light amber bg, dark amber text
+        "MODERATE": ("#f8d7da", "#721c24"),      # Light red bg, dark red text
+        "POOR": ("#f8d7da", "#721c24")      # Light red bg, dark red text
     }
 
     # Get text color for the programmable latest status line
@@ -261,13 +256,13 @@ end_text = [
 ]
 
 images = [
-	"ecoli_mean.png",
-	"ie_mean.png",
-	"ecoli_stv.png",
-	"ie_stv.png"
+	"ecoli_95th.png",
+	"ie_95th.png",
+	"ecoli_90th.png",
+	"ie_90th.png"
 ]
 
-table_headers = ["Date", "Weekly Status", "e.Coli Mean", "e.Coli STV-90", "Enterococcus Mean", "Enterococcus STV-90"]
+table_headers = ["Date", "Weekly Status", "e.Coli Status", "Enterococcus Status"]
 
 html_output = generate_status_html(
     wet_logo,
