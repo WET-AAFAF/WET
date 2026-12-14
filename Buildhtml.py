@@ -10,6 +10,7 @@ count = 0
 table_count = 0
 ignore_header = 1
 table_length = 30 
+future_records = 4
 
 with open('status.csv', 'r') as csvfile:
 	readCSV = csv.reader(csvfile, delimiter=',')
@@ -47,6 +48,23 @@ with open('status.csv', 'r') as csvfile:
 				table_count = table_count + 1
 
 			final_status = row[7]
+			count = count + 1
+		else:
+			ignore_header = 0
+
+ignore_header = 1
+count=0
+future_records = 4
+status_future_table = [["" for _ in range(4)] for _ in range(future_records)]
+with open('status_future.csv', 'r') as csvfile:
+
+	readCSV = csv.reader(csvfile, delimiter=',')
+	for row in readCSV:
+		if ignore_header == 0:
+			status_future_table[count][0] = date.strptime(row[0],'%Y-%m-%d')
+			status_future_table[count][1] = row[7]
+			status_future_table[count][2] = row[3]
+			status_future_table[count][3] = row[6]
 			count = count + 1
 		else:
 			ignore_header = 0
@@ -101,7 +119,7 @@ fig.autofmt_xdate()
 plt.savefig('ie_90th')
 plt.clf()
 
-def generate_status_html(logo_url, top_announcement, latest_date, latest_status, intro_paragraphs, middle_paragraphs, end_paragraphs, image_paths, headers, rows):
+def generate_status_html(logo_url, top_announcement, latest_date, latest_status, intro_paragraphs, pre_graph_paragraphs, middle_paragraphs, end_paragraphs, image_paths, headers, rows, future_rows):
     imgs = (image_paths + ["", "", "", ""])[:4]
 
     # Color mapping for table cells: (background_color, text_color)
@@ -149,6 +167,52 @@ def generate_status_html(logo_url, top_announcement, latest_date, latest_status,
 
     html.append('  </div>')
 
+      # 5. Build the Future Status Table
+    html.extend([
+        '  <table style="border-collapse: collapse; width: 100%; text-align: center;">',
+        '    <thead>',
+        '      <tr style="background-color: #f2f2f2; font-weight: bold;">'
+    ])
+
+    for header in headers:
+        html.append(f'        <th style="border: 2pt solid black; padding: 8px;">{header}</th>')
+    
+    html.extend(['      </tr>', '    </thead>', '    <tbody>'])
+
+    for row in future_rows:
+        html.append('      <tr>')
+        for index, cell in enumerate(row):
+            value = str(cell).strip().upper()
+            
+            if index > 0 and value in styles:
+                bg_color, text_color = styles[value]
+                cell_style = (
+                    f"border: 2pt solid black; padding: 8px; font-weight: bold; "
+                    f"background-color: {bg_color}; color: {text_color};"
+                )
+            else:
+                cell_style = "border: 2pt solid black; padding: 8px;"
+                
+            html.append(f'        <td style="{cell_style}">{cell}</td>')
+        html.append('      </tr>')
+
+    html.extend([
+        '    </tbody>',
+        '  </table>',
+    ])
+
+	# Add the pre-graph paragraph
+    html.extend([
+		'  <div style="margin-bottom: 24px; line-height: 1.6; font-size: 15px; text-align: left;">'
+    ])
+
+    for paragraph in pre_graph_paragraphs:
+        html.append(f'    <p style="margin: 0 0 12px 0;">{paragraph}</p>')
+
+    html.append('  </div>')
+
+
+    
     # 4. Build the 2x2 Image Grid
     html.extend([
         '  <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px;">',
@@ -242,14 +306,21 @@ latest_test_result = final_status  # Change to "PASS", "CAUTION", or "FAIL"
 intro_text = [
     "Waterhead is not currently designated as a bathing water site, and there is no designated bathing water anywhere in the northern basin of the lake, so the Environment Agency do not routinely test the quality of the water here. However, the area of the lake close to Waterhead is used for many water activities.",
     "The WET Project was therefore set up by local volunteers to provide information to water users.",
-    "The UK system for bathing water quality is based on average results over four years, so whilst it gives an indication of whether the spot is normally in a suitable condition for bathing, it does not provide easily-accessible information on the current situation. The WET Project has therefore adopted the US methodology, which uses tests from the most recent 30 days and provides a simple weekly PASS, CAUTION, or FAIL.",
-    "The graphs below represent the model results based on the 2026 WET Project testing. The test window has been updated from the US methodology to use the most recent 8 days. Results are updated daily based on that rolling 8-day calculation."
-]
+    "The UK system for bathing water quality is based on average results over four years, so whilst it gives an indication of whether the spot is normally in a suitable condition for bathing, it does not provide easily-accessible information on the current situation. The WET Project has modified this methodology using a rolling window of 8 days of modelled output to generate an immediate quality estimate",
+    "By feeding in forecast data for today and the next three days, then an prediction of the likely bathing water quality can be made, as shown below"
+  ]
 
 middle_text = [
-	"The table below summarises the last 30 days of PASS / CAUTION / FAIL results from the model."
+	"The table below summarises the last 30 days of results from the model.",
+    "A result of EXCELLENT suggests that Waterhead was safe to swim on the day modelled.",
+    "A result of GOOD suggests that Waterhead was generally safe to swim on the day modelled, but caution would be advised for children, the elderly, or those with compromised health",
+    "A result of MODERATE or POOR suggests that Waterhead was unsafe to swim on the day modelled"
 ]
 
+pre_graph_text = [
+  "The graphs below represent the model results based on the 2026 WET Project testing. Results are updated daily based on that rolling 8-day calculation."
+
+]
 end_text = [
 	"<br> To contact the WET project please email : WET@aafaf.uk",
     "With grateful thanks to our funders - Lakes Parish Council and the Penny Conservation Charity"
@@ -270,11 +341,13 @@ html_output = generate_status_html(
     latest_test_date,
     latest_test_result,
     intro_text,
+    pre_graph_text,
 	middle_text,
 	end_text,
     images,
     table_headers,
-    status_table
+    status_table,
+    status_future_table
 )
 
 # Save to an HTML file to view in your browser

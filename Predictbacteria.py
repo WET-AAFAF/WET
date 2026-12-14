@@ -156,7 +156,7 @@ with open('ecoli.csv', 'r') as csvfile:
 		if count >= maxrecs-daynum+4:
 			total_cfu_ecoli[count-maxrecs+daynum-4] = float(row[2])
 			reporting_date[count-maxrecs+daynum-4] = datetime.strptime(row[0],'%Y-%m-%d').date()
-		print("Count: "+ str(count) + " Date: " + row[0] + " Total CFU Ecoli: " + row[2] + " Index: " + str(count-maxrecs+daynum-4))
+#		print("Count: "+ str(count) + " Date: " + row[0] + " Total CFU Ecoli: " + row[2] + " Index: " + str(count-maxrecs+daynum-4))
 		count=count+1
 
 count = 0
@@ -233,7 +233,7 @@ for i in range(daynum-6,daynum):
 # calculate visitor numbers - note calculation based on last two days' sunshine
 	if i > daynum-5:
 		visitor[i] = calc_visitor((reporting_date[i]), (daysolar[i]+daysolar[i-1]))
-		print(daydate + " Cumrain " + str(cumrain[i]) + " : Solar: " + str(daysolar[i-1]) + " : Wind: " + str(daywind[i-1]) + " : Tourist: " + str(visitor[i-1]))
+		print(daydate + " Cumrain " + str(cumrain[i]) + " : Solar: " + str(daysolar[i]) + " : Wind: " + str(daywind[i]) + " : Tourist: " + str(visitor[i]))
 
 # Hourly rainfall taken from visualcrossing
 
@@ -457,6 +457,12 @@ with open("ie_test.csv","w") as f:
 # Calculate 8-day scores
 
 #set us epa limits
+excellent_ecoli = 500
+good_ecoli = 1000
+moderate_ecoli = 900
+excellent_ie = 200
+good_ie = 400
+moderate_ie = 330
 caution_mean_ecoli = 100
 fail_mean_ecoli = 126
 caution_stv_ecoli = 320
@@ -466,64 +472,99 @@ fail_mean_ie = 35
 caution_stv_ie = 110
 fail_stv_ie = 130
 number_epa_days = 8
-log_normal_stdev = 1.282
+log_normal_90th = 1.28155
+log_normal_95th = 1.64485
 
 # initialise arrays
-eightday_mean_ecoli = [0] * (daynum+1)
-eightday_stv_ecoli = [0] * (daynum+1)
-eightday_mean_ie = [0] * (daynum+1)
-eightday_stv_ie = [0] * (daynum+1)
-status_mean_ecoli = [""] * (daynum+1)
-status_stv_ecoli = [""] * (daynum+1)
-status_mean_ie = [""] * (daynum+1)
-status_stv_ie = [""] * (daynum+1)
+# eightday_mean_ecoli = [0] * (daynum+1)
+eightday_90th_ecoli = [0] * (daynum+1)
+eightday_95th_ecoli = [0] * (daynum+1)
+# eightday_mean_ie = [0] * (daynum+1)
+eightday_90th_ie = [0] * (daynum+1)
+eightday_95th_ie = [0] * (daynum+1)
+# status_mean_ecoli = [""] * (daynum+1)
+# status_90th_ecoli = [""] * (daynum+1)
+status_ecoli = [""] * (daynum+1)
+# status_mean_ie = [""] * (daynum+1)
+# status_90th_ie = [""] * (daynum+1)
+status_ie = [""] * (daynum+1)
 
 with open("status_future.csv","w") as f:
 	writer=csv.writer(f)
-	writer.writerow(["Date","EC Mean","EC Mean Status","EC STV","EC STV Status","IE Mean","IE Mean Status","IE STV","IE STV Status","Overall Status"])
+	writer.writerow(["Date","EC 95th","EC 90th","EC Status","IE 95th","IE 90th","IE Status","Overall Status"])
+#	writer.writerow(["Date","EC Mean","EC Mean Status","EC STV","EC STV Status","IE Mean","IE Mean Status","IE STV","IE STV Status","Overall Status"])
 	for i in range (number_epa_days,daynum):
 		eightday_score_ecoli = [0] * number_epa_days
 		eightday_score_ie = [0] * number_epa_days
 		for j in range (0,number_epa_days):
-			print(str(i)+ "->" + str(j))
 			eightday_score_ecoli[j] = math.log10(total_cfu_ecoli[i-8+j])
 			eightday_score_ie[j] = math.log10(total_cfu_ie[i-8+j])
-		eightday_mean_ecoli[i] = 10**statistics.mean(eightday_score_ecoli)
-		eightday_stv_ecoli[i] = 10**(statistics.mean(eightday_score_ecoli)+statistics.stdev(eightday_score_ecoli)*log_normal_stdev)
-		if eightday_mean_ecoli[i] >= fail_mean_ecoli:
-			status_mean_ecoli[i] = "FAIL"
-		elif eightday_mean_ecoli[i] >= caution_mean_ecoli:
-			status_mean_ecoli[i] = "CAUTION"
-		else:
-			status_mean_ecoli[i] = "PASS"
-		if eightday_stv_ecoli[i] >= fail_stv_ecoli:
-			status_stv_ecoli[i] = "FAIL"
-		elif eightday_stv_ecoli[i] >= caution_stv_ecoli:
-			status_stv_ecoli[i] = "CAUTION"
-		else:
-			status_stv_ecoli[i] = "PASS"
+#		eightday_mean_ecoli[i] = 10**statistics.mean(eightday_score_ecoli)
+		eightday_90th_ecoli[i] = 10**(statistics.mean(eightday_score_ecoli)+statistics.stdev(eightday_score_ecoli)*log_normal_90th)
+		eightday_95th_ecoli[i] = 10**(statistics.mean(eightday_score_ecoli)+statistics.stdev(eightday_score_ecoli)*log_normal_95th)
+#		if eightday_mean_ecoli[i] >= fail_mean_ecoli:
+#			status_mean_ecoli[i] = "FAIL"
+#		elif eightday_mean_ecoli[i] >= caution_mean_ecoli:
+#			status_mean_ecoli[i] = "CAUTION"
+#		else:
+#			status_mean_ecoli[i] = "PASS"
+#		if eightday_90th_ecoli[i] >= fail_stv_ecoli:
+#			status_stv_ecoli[i] = "FAIL"
+#		elif eightday_90th_ecoli[i] >= caution_stv_ecoli:
+#			status_stv_ecoli[i] = "CAUTION"
+#		else:
+#			status_stv_ecoli[i] = "PASS"
 
-		eightday_mean_ie[i] = 10**statistics.mean(eightday_score_ie)
-		eightday_stv_ie[i] = 10**(statistics.mean(eightday_score_ie)+statistics.stdev(eightday_score_ie)*log_normal_stdev)
-		if eightday_mean_ie[i] >= fail_mean_ie:
-			status_mean_ie[i] = "FAIL"
-		elif eightday_mean_ie[i] >= caution_mean_ie:
-			status_mean_ie[i] = "CAUTION"
+		if eightday_95th_ecoli[i] < excellent_ecoli:
+			status_ecoli[i] = "EXCELLENT"
+		elif eightday_95th_ecoli[i] < good_ecoli:
+			status_ecoli[i] = "GOOD"
+		elif eightday_90th_ecoli[i] < moderate_ecoli:
+			status_ecoli[i] = "MODERATE"
 		else:
-			status_mean_ie[i] = "PASS"
-		if eightday_stv_ie[i] >= fail_stv_ie:
-			status_stv_ie[i] = "FAIL"
-		elif eightday_stv_ie[i] >= caution_stv_ie:
-			status_stv_ie[i] = "CAUTION"
+			status_ecoli[i] = "POOR"
+			
+#		eightday_mean_ie[i] = 10**statistics.mean(eightday_score_ie)
+		eightday_90th_ie[i] = 10**(statistics.mean(eightday_score_ie)+statistics.stdev(eightday_score_ie)*log_normal_90th)
+		eightday_95th_ie[i] = 10**(statistics.mean(eightday_score_ie)+statistics.stdev(eightday_score_ie)*log_normal_95th)
+#		if eightday_mean_ie[i] >= fail_mean_ie:
+#			status_mean_ie[i] = "FAIL"
+#		elif eightday_mean_ie[i] >= caution_mean_ie:
+#			status_mean_ie[i] = "CAUTION"
+#		else:
+#			status_mean_ie[i] = "PASS"
+#		if eightday_90th_ie[i] >= fail_stv_ie:
+#			status_stv_ie[i] = "FAIL"
+#		elif eightday_90th_ie[i] >= caution_stv_ie:
+#			status_stv_ie[i] = "CAUTION"
+#		else:
+#			status_stv_ie[i] = "PASS"
+
+		if eightday_95th_ie[i] < excellent_ie:
+			status_ie[i] = "EXCELLENT"
+		elif eightday_95th_ie[i] < good_ie:
+			status_ie[i] = "GOOD"
+		elif eightday_90th_ie[i] < moderate_ie:
+			status_ie[i] = "MODERATE"
 		else:
-			status_stv_ie[i] = "PASS"
-		if status_mean_ecoli[i] == "FAIL" or status_stv_ecoli[i] == "FAIL" or status_mean_ie[i] == "FAIL" or status_stv_ie[i] == "FAIL":
-			overall_status = "FAIL"
-		elif status_mean_ecoli[i] == "CAUTION" or status_stv_ecoli[i] == "CAUTION" or status_mean_ie[i] == "CAUTION" or status_stv_ie[i] == "CAUTION":
-			overall_status = "CAUTION"
-		else:
-			overall_status = "PASS"
-		
-		writer.writerow ([reporting_date[i], int(round(eightday_mean_ecoli[i],0)), status_mean_ecoli[i], int(round(eightday_stv_ecoli[i],0)), status_stv_ecoli[i], int(round(eightday_mean_ie[i],0)), status_mean_ie[i], int(round(eightday_stv_ie[i],0)), status_stv_ie[i], overall_status])
+			status_ie[i] = "POOR"
+				
+#		if status_mean_ecoli[i] == "FAIL" or status_stv_ecoli[i] == "FAIL" or status_mean_ie[i] == "FAIL" or status_stv_ie[i] == "FAIL":
+#			overall_status = "FAIL"
+#		elif status_mean_ecoli[i] == "CAUTION" or status_stv_ecoli[i] == "CAUTION" or status_mean_ie[i] == "CAUTION" or status_stv_ie[i] == "CAUTION":
+#			overall_status = "CAUTION"
+#		else:
+#			overall_status = "PASS"
+
+		if status_ecoli[i] == "POOR" or status_ie[i] == "POOR":
+			overall_status = "POOR"
+		elif status_ecoli[i] == "MODERATE" or status_ie[i] == "MODERATE":
+			overall_status = "MODERATE"
+		elif status_ecoli[i] == "GOOD" or status_ie[i] == "GOOD":
+			overall_status = "GOOD"
+		else: 
+			overall_status = "EXCELLENT"
+
+#		writer.writerow ([reporting_date[i], int(round(eightday_mean_ecoli[i],0)), status_mean_ecoli[i], int(round(eightday_stv_ecoli[i],0)), status_stv_ecoli[i], int(round(eightday_mean_ie[i],0)), status_mean_ie[i], int(round(eightday_stv_ie[i],0)), status_stv_ie[i], overall_status])
+		writer.writerow ([reporting_date[i], int(round(eightday_95th_ecoli[i],0)), int(round(eightday_90th_ecoli[i],0)), status_ecoli[i], int(round(eightday_95th_ie[i],0)), int(round(eightday_90th_ie[i],0)), status_ie[i], overall_status])
 	f.close()
-	
