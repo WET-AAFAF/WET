@@ -309,8 +309,9 @@ intro_text = [
     "The UK system for bathing water quality is based on average results over four years, so whilst it gives an indication of whether the spot is normally in a suitable condition for bathing, it does not provide easily-accessible information on the current situation. The WET Project has modified this methodology using a rolling window of 8 days of modelled output to generate an contemporaneous quality estimate",
     "<br>A result of EXCELLENT suggests that Waterhead is safe to swim on the day modelled.",
     "A result of GOOD suggests that Waterhead is generally safe to swim on the day modelled, but caution would be advised for children, the elderly, or those with compromised health",
-    "A result of MODERATE or POOR suggests that Waterhead is unsafe to swim on the day modelled",
-    "<br>By feeding in forecast weather data for today and the next three days, then an prediction of the upcoming likely bathing water quality can be made, as shown below"
+    "A result of MODERATE suggests that Waterhead is generally unsafe to swim on the day modelled, but could be safe for other water-users not immersed in the water",
+    "A result of POOR suggests that Waterhead is unsafe for all water-users on the day modelled",
+    "<br>By feeding in forecast weather data for today and the next three days, a prediction of the upcoming likely bathing water quality can be made, as shown below"
   ]
 
 middle_text = [
@@ -333,7 +334,7 @@ images = [
 	"ie_90th.png"
 ]
 
-table_headers = ["Date", "Weekly Status", "e.Coli Status", "Enterococcus Status"]
+table_headers = ["Date", "Overall Status", "e.Coli Status", "Enterococcus Status"]
 
 html_output = generate_status_html(
     wet_logo,
