@@ -28,7 +28,7 @@ ie_excellent = [200] * (maxrecs-1)
 ie_good = [400] * (maxrecs-1)
 ie_moderate = [330] * (maxrecs-1)
 
-status_table = [["" for _ in range(4)] for _ in range(table_length+1)]
+status_table = [["" for _ in range(4)] for _ in range(table_length)]
 
 with open('status.csv', 'r') as csvfile:
 
