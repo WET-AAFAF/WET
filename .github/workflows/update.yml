@@ -54,6 +54,9 @@ jobs:
           git add status.csv
           git add status_future.csv
           git add status_report.html
+          git add status_report_1.html
+          git add status_report_2.html
+          git add status_report_3.html
           if ! git diff --staged --quiet; then
             git commit -m "Daily update of generated files"
             git push
