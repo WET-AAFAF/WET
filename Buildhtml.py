@@ -156,8 +156,9 @@ def generate_status_html(logo_url, top_announcement, latest_date, latest_status,
         ])
     
     html.extend([
-        f'    <p style="margin: 0 0 6px 0; font-size: 16px;">On <strong>{latest_date}</strong> the result of the model output was:</p>',
+        f'    <p style="margin: 0 0 6px 0; font-size: 16px;">Estimated water quality on <strong>{latest_date}</strong>:</p>',
         f'    <p style="margin: 0; text-align: center; font-size: 40px; font-weight: bold; color: {status_text_color};">{status_clean}</p>',
+        f'    <p style="margin: 0 0 6px 0; font-size: 16px;">Calculated daily using environmental data and calibrated with occassional physical water tests</p>',
         '  </div>',
 
         # 3. Add Existing Background Paragraphs
@@ -173,6 +174,12 @@ def generate_status_html(logo_url, top_announcement, latest_date, latest_status,
     html.append('  </div>')
 
       # 5. Build the Future Status Table
+    html.extend([
+         '  <div style="margin-bottom: 24px; line-height: 1.6; font-size: 15px; text-align: left;">',
+		f'    <p style="margin: 0 0 12px 0;">Predicted water quality based on forecast environmental data</p>',
+        '  </div>'
+    ])
+
     html.extend([
         '  <table style="border-collapse: collapse; width: 100%; text-align: center;">',
         '    <thead>',
@@ -244,6 +251,12 @@ def generate_status_html(logo_url, top_announcement, latest_date, latest_status,
 
 
     # 5. Build the Status Table
+    html.extend([
+         '  <div style="margin-bottom: 24px; line-height: 1.6; font-size: 15px; text-align: left;">',
+		f'    <p style="margin: 0 0 12px 0;">Estimated water quality based on forecast environmental data</p>',
+        '  </div>'
+    ])
+
     html.extend([
         '  <table style="border-collapse: collapse; width: 100%; text-align: center;">',
         '    <thead>',
@@ -340,7 +353,7 @@ images = [
 ]
 
 table_headers = ["Date", "Overall Status", "e.Coli Status", "Enterococcus Status"]
-table_future_headers = ["Date", "Overall Status"]
+table_future_headers = ["Date", "Predicted Water Quality"]
 
 
 html_output = generate_status_html(
@@ -384,8 +397,9 @@ def generate_status_html_1(latest_date, latest_status):
     ]
    
     html.extend([
-        f'    <p style="margin: 0 0 6px 0; font-size: 16px;">On <strong>{latest_date}</strong> the result of the model output was:</p>',
+        f'    <p style="margin: 0 0 6px 0; font-size: 16px;">Estimated water quality on <strong>{latest_date}</strong>:</p>',
         f'    <p style="margin: 0; text-align: center; font-size: 40px; font-weight: bold; color: {status_text_color};">{status_clean}</p>',
+        f'    <p style="margin: 0 0 6px 0; font-size: 16px;">Calculated daily using environmental data and calibrated with occassional physical water tests</p>',
         '  </div>',
         '</div>'
     ])
@@ -401,7 +415,7 @@ html_output = generate_status_html_1(
 with open("status_report_1.html", "w", encoding="utf-8") as file:
     file.write(html_output)
 
-def generate_status_html_2(middle_paragraphs, headers, rows, future_rows):
+def generate_status_html_2(headers, rows, future_rows):
     # Color mapping for table cells: (background_color, text_color)
     styles = {
         "EXCELLENT": ("#d4edda", "#155724"),     # Light green bg, dark green text
@@ -416,6 +430,12 @@ def generate_status_html_2(middle_paragraphs, headers, rows, future_rows):
     ]
 
       # 5. Build the Future Status Table
+    html.extend([
+         '  <div style="margin-bottom: 24px; line-height: 1.6; font-size: 15px; text-align: left;">',
+		f'    <p style="margin: 0 0 12px 0;">Predicted water quality based on forecast environmental data</p>',
+        '  </div>'
+    ])
+
     html.extend([
         '  <table style="border-collapse: collapse; width: 100%; text-align: center;">',
         '    <thead>',
@@ -449,17 +469,14 @@ def generate_status_html_2(middle_paragraphs, headers, rows, future_rows):
         '  </table>',
     ])
 
- 	# Add the middle paragraph
+    # 5. Build the Status Table
     html.extend([
-		'  <div style="margin-bottom: 24px; line-height: 1.6; font-size: 15px; text-align: left;">'
+        '  <div style="margin-bottom: 24px; line-height: 1.6; font-size: 15px; text-align: left;">',
+		f'    <p style="margin: 0 0 12px 0;">Estimated water quality based on forecast environmental data</p>',
+        '  </div>'
     ])
 
-    for paragraph in middle_paragraphs:
-        html.append(f'    <p style="margin: 0 0 12px 0;">{paragraph}</p>')
 
-    html.append('  </div>')
-
-    # 5. Build the Status Table
     html.extend([
         '  <table style="border-collapse: collapse; width: 100%; text-align: center;">',
         '    <thead>',
@@ -499,7 +516,6 @@ def generate_status_html_2(middle_paragraphs, headers, rows, future_rows):
     return "\n".join(html)
 
 html_output = generate_status_html_2(
-    middle_text,
     table_headers,
     status_table,
     status_future_table_full
