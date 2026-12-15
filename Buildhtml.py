@@ -158,7 +158,7 @@ def generate_status_html(logo_url, top_announcement, latest_date, latest_status,
     html.extend([
         f'    <p style="margin: 0 0 6px 0; font-size: 16px;">Estimated water quality on <strong>{latest_date}</strong>:</p>',
         f'    <p style="margin: 0; text-align: center; font-size: 40px; font-weight: bold; color: {status_text_color};">{status_clean}</p>',
-        f'    <p style="margin: 0 0 6px 0; font-size: 16px;">Calculated daily using environmental data and calibrated with occassional physical water tests</p>',
+        f'    <p style="margin: 0 0 6px 0; font-size: 16px;">Calculated daily using environmental data and calibrated with occasional physical water tests</p>',
         '  </div>',
 
         # 3. Add Existing Background Paragraphs
@@ -399,7 +399,7 @@ def generate_status_html_1(latest_date, latest_status):
     html.extend([
         f'    <p style="margin: 0 0 6px 0; font-size: 16px;">Estimated water quality on <strong>{latest_date}</strong>:</p>',
         f'    <p style="margin: 0; text-align: center; font-size: 40px; font-weight: bold; color: {status_text_color};">{status_clean}</p>',
-        f'    <p style="margin: 0 0 6px 0; font-size: 16px;">Calculated daily using environmental data and calibrated with occassional physical water tests</p>',
+        f'    <p style="margin: 0 0 6px 0; font-size: 16px;">Calculated daily using environmental data and calibrated with occasional physical water tests</p>',
         '  </div>',
         '</div>'
     ])
