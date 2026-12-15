@@ -415,7 +415,7 @@ html_output = generate_status_html_1(
 with open("status_report_1.html", "w", encoding="utf-8") as file:
     file.write(html_output)
 
-def generate_status_html_2(headers, rows, future_rows):
+def generate_status_html_2(headers, message, rows):
     # Color mapping for table cells: (background_color, text_color)
     styles = {
         "EXCELLENT": ("#d4edda", "#155724"),     # Light green bg, dark green text
@@ -429,54 +429,14 @@ def generate_status_html_2(headers, rows, future_rows):
         '<div style="font-family: Arial, sans-serif; max-width: 900px; margin: 0 auto; color: #222222;">'
     ]
 
-      # 5. Build the Future Status Table
+      # 2. Build the Message paragraph
     html.extend([
          '  <div style="margin-bottom: 24px; line-height: 1.6; font-size: 15px; text-align: left;">',
-		f'    <p style="margin: 0 0 12px 0;">Predicted water quality based on forecast environmental data</p>',
+		f'    <p style="margin: 0 0 12px 0;">{message}</p>',
         '  </div>'
     ])
 
-    html.extend([
-        '  <table style="border-collapse: collapse; width: 100%; text-align: center;">',
-        '    <thead>',
-        '      <tr style="background-color: #f2f2f2; font-weight: bold;">'
-    ])
-
-    for header in headers:
-        html.append(f'        <th style="border: 2pt solid black; padding: 8px;">{header}</th>')
-    
-    html.extend(['      </tr>', '    </thead>', '    <tbody>'])
-
-    for row in future_rows:
-        html.append('      <tr>')
-        for index, cell in enumerate(row):
-            value = str(cell).strip().upper()
-            
-            if index > 0 and value in styles:
-                bg_color, text_color = styles[value]
-                cell_style = (
-                    f"border: 2pt solid black; padding: 8px; font-weight: bold; "
-                    f"background-color: {bg_color}; color: {text_color};"
-                )
-            else:
-                cell_style = "border: 2pt solid black; padding: 8px;"
-                
-            html.append(f'        <td style="{cell_style}">{cell}</td>')
-        html.append('      </tr>')
-
-    html.extend([
-        '    </tbody>',
-        '  </table>',
-    ])
-
-    # 5. Build the Status Table
-    html.extend([
-        '  <div style="margin-bottom: 24px; line-height: 1.6; font-size: 15px; text-align: left;">',
-		f'    <p style="margin: 0 0 12px 0;">Estimated water quality based on forecast environmental data</p>',
-        '  </div>'
-    ])
-
-
+      # 3. Build the Status Table
     html.extend([
         '  <table style="border-collapse: collapse; width: 100%; text-align: center;">',
         '    <thead>',
@@ -509,6 +469,7 @@ def generate_status_html_2(headers, rows, future_rows):
         '    </tbody>',
         '  </table>',
     ])
+
     html.extend([
         '</div>'
     ])
@@ -517,12 +478,22 @@ def generate_status_html_2(headers, rows, future_rows):
 
 html_output = generate_status_html_2(
     table_headers,
+    "Estimated water quality based on environmental data and occasional tests",
     status_table,
-    status_future_table_full
 )
 
 # Save to an HTML file to view in your browser
 with open("status_report_2.html", "w", encoding="utf-8") as file:
+    file.write(html_output)
+
+html_output = generate_status_html_2(
+    table_headers,
+    "Predicted water quality based on forecast environmental data",
+    status_future_table_full,
+)
+
+# Save to an HTML file to view in your browser
+with open("status_report_4.html", "w", encoding="utf-8") as file:
     file.write(html_output)
 
 
@@ -587,4 +558,3 @@ status_future_table
 # Save to an HTML file to view in your browser
 with open("status_report_3.html", "w", encoding="utf-8") as file:
     file.write(html_output)
-
