@@ -57,6 +57,7 @@ jobs:
           git add status_report_1.html
           git add status_report_2.html
           git add status_report_3.html
+          git add status_report_4.html
           if ! git diff --staged --quiet; then
             git commit -m "Daily update of generated files"
             git push
