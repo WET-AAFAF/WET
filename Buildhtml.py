@@ -21,12 +21,12 @@ ec_95th = [0] * (maxrecs-1)
 ec_90th = [0] * (maxrecs-1)
 ie_95th = [0] * (maxrecs-1)
 ie_90th = [0] * (maxrecs-1)
-ec_excellent = [500] * (maxrecs-1)
-ec_good = [1000] * (maxrecs-1)
-ec_moderate = [900] * (maxrecs-1)
-ie_excellent = [200] * (maxrecs-1)
-ie_good = [400] * (maxrecs-1)
-ie_moderate = [330] * (maxrecs-1)
+ec_excellent = [250] * (maxrecs-1)
+ec_good = [500] * (maxrecs-1)
+ec_moderate = [500] * (maxrecs-1)
+ie_excellent = [100] * (maxrecs-1)
+ie_good = [200] * (maxrecs-1)
+ie_moderate = [185] * (maxrecs-1)
 
 status_table = [["" for _ in range(4)] for _ in range(table_length)]
 
@@ -129,9 +129,9 @@ def generate_status_html(logo_url, top_announcement, latest_date, latest_status,
 
     # Color mapping for table cells: (background_color, text_color)
     styles = {
-        "EXCELLENT": ("#d4edda", "#155724"),     # Light green bg, dark green text
-        "GOOD": ("#fff3cd", "#856404"),  # Light amber bg, dark amber text
-        "MODERATE": ("#f8d7da", "#721c24"),      # Light red bg, dark red text
+        "EXCELLENT": ("#cce5ff", "#004085"), #Light blue bg, dark blue text
+        "GOOD": ("#d4edda", "#155724"),     # Light green bg, dark green text
+        "SUFFICIENT": ("#fff3cd", "#856404"),  # Light amber bg, dark amber text
         "POOR": ("#f8d7da", "#721c24")      # Light red bg, dark red text
     }
 
@@ -326,8 +326,8 @@ intro_text = [
     "The WET Project was therefore set up by local volunteers to provide information to water users.",
     "The UK system for bathing water quality is based on average results over four years, so whilst it gives an indication of whether the spot is normally in a suitable condition for bathing, it does not provide easily-accessible information on the current situation. The WET Project has modified this methodology using a rolling window of 8 days of modelled output to generate an contemporaneous quality estimate",
     "<br>A result of EXCELLENT suggests that Waterhead is safe to swim on the day modelled.",
-    "A result of GOOD suggests that Waterhead is generally safe to swim on the day modelled, but caution would be advised for children, the elderly, or those with compromised health",
-    "A result of MODERATE suggests that Waterhead is generally unsafe to swim on the day modelled, but could be safe for other water-users not immersed in the water",
+    "A result of GOOD suggests that Waterhead is generally safe to swim on the day modelled",
+    "A result of SUFFICIENT suggests that Waterhead is possibly safe on the day modelled for water users with limited immersion, but unsafe for children, the elderly, or those with compromised health",
     "A result of POOR suggests that Waterhead is unsafe for all water-users on the day modelled",
     "<br>By feeding in forecast weather data for today and the next three days, a prediction of the upcoming likely bathing water quality can be made, as shown below"
   ]
@@ -380,9 +380,9 @@ def generate_status_html_1(latest_date, latest_status):
 
     # Color mapping for table cells: (background_color, text_color)
     styles = {
-        "EXCELLENT": ("#d4edda", "#155724"),     # Light green bg, dark green text
-        "GOOD": ("#fff3cd", "#856404"),  # Light amber bg, dark amber text
-        "MODERATE": ("#f8d7da", "#721c24"),      # Light red bg, dark red text
+        "EXCELLENT": ("#cce5ff", "#004085"), #Light blue bg, dark blue text
+        "GOOD": ("#d4edda", "#155724"),     # Light green bg, dark green text
+        "SUFFICIENT": ("#fff3cd", "#856404"),  # Light amber bg, dark amber text
         "POOR": ("#f8d7da", "#721c24")      # Light red bg, dark red text
     }
 
@@ -418,9 +418,9 @@ with open("status_report_1.html", "w", encoding="utf-8") as file:
 def generate_status_html_2(headers, message, rows):
     # Color mapping for table cells: (background_color, text_color)
     styles = {
-        "EXCELLENT": ("#d4edda", "#155724"),     # Light green bg, dark green text
-        "GOOD": ("#fff3cd", "#856404"),  # Light amber bg, dark amber text
-        "MODERATE": ("#f8d7da", "#721c24"),      # Light red bg, dark red text
+        "EXCELLENT": ("#cce5ff", "#004085"), #Light blue bg, dark blue text
+        "GOOD": ("#d4edda", "#155724"),     # Light green bg, dark green text
+        "SUFFICIENT": ("#fff3cd", "#856404"),  # Light amber bg, dark amber text
         "POOR": ("#f8d7da", "#721c24")      # Light red bg, dark red text
     }
 
@@ -500,9 +500,9 @@ with open("status_report_4.html", "w", encoding="utf-8") as file:
 def generate_status_html_3(headers, future_rows):
     # Color mapping for table cells: (background_color, text_color)
     styles = {
-        "EXCELLENT": ("#d4edda", "#155724"),     # Light green bg, dark green text
-        "GOOD": ("#fff3cd", "#856404"),  # Light amber bg, dark amber text
-        "MODERATE": ("#f8d7da", "#721c24"),      # Light red bg, dark red text
+        "EXCELLENT": ("#cce5ff", "#004085"), #Light blue bg, dark blue text
+        "GOOD": ("#d4edda", "#155724"),     # Light green bg, dark green text
+        "SUFFICIENT": ("#fff3cd", "#856404"),  # Light amber bg, dark amber text
         "POOR": ("#f8d7da", "#721c24")      # Light red bg, dark red text
     }
     # 1. Start wrapper 

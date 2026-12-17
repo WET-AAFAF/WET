@@ -569,12 +569,12 @@ with open("ie.csv","w") as f:
 # Calculate 8-day scores
 
 #set us epa limits
-excellent_ecoli = 500
-good_ecoli = 1000
-moderate_ecoli = 900
-excellent_ie = 200
-good_ie = 400
-moderate_ie = 330
+excellent_ecoli = 250
+good_ecoli = 500
+sufficient_ecoli = 500
+excellent_ie = 100
+good_ie = 200
+sufficient_ie = 185
 caution_mean_ecoli = 100
 fail_mean_ecoli = 126
 caution_stv_ecoli = 320
@@ -631,8 +631,8 @@ with open("status.csv","w") as f:
 			status_ecoli[i] = "EXCELLENT"
 		elif eightday_95th_ecoli[i] < good_ecoli:
 			status_ecoli[i] = "GOOD"
-		elif eightday_90th_ecoli[i] < moderate_ecoli:
-			status_ecoli[i] = "MODERATE"
+		elif eightday_90th_ecoli[i] < sufficient_ecoli:
+			status_ecoli[i] = "SUFFICIENT"
 		else:
 			status_ecoli[i] = "POOR"
 			
@@ -656,8 +656,8 @@ with open("status.csv","w") as f:
 			status_ie[i] = "EXCELLENT"
 		elif eightday_95th_ie[i] < good_ie:
 			status_ie[i] = "GOOD"
-		elif eightday_90th_ie[i] < moderate_ie:
-			status_ie[i] = "MODERATE"
+		elif eightday_90th_ie[i] < sufficient_ie:
+			status_ie[i] = "SUFFICIENT"
 		else:
 			status_ie[i] = "POOR"
 				
@@ -670,8 +670,8 @@ with open("status.csv","w") as f:
 
 		if status_ecoli[i] == "POOR" or status_ie[i] == "POOR":
 			overall_status = "POOR"
-		elif status_ecoli[i] == "MODERATE" or status_ie[i] == "MODERATE":
-			overall_status = "MODERATE"
+		elif status_ecoli[i] == "SUFFICIENT" or status_ie[i] == "SUFFICIENT":
+			overall_status = "SUFFICIENT"
 		elif status_ecoli[i] == "GOOD" or status_ie[i] == "GOOD":
 			overall_status = "GOOD"
 		else: 
@@ -686,6 +686,8 @@ with open("message.txt","w",encoding="utf-8") as f:
 		f.write(overflow_message)
 	elif overall_status == "EXCELLENT":
 		f.write("EXCEL.NT")
+	elif overall-status == "SUFFICIENT"
+		f.write("SUFFICNT"
 	else:
 		f.write(overall_status)
 	f.close()
