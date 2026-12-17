@@ -686,8 +686,8 @@ with open("message.txt","w",encoding="utf-8") as f:
 		f.write(overflow_message)
 	elif overall_status == "EXCELLENT":
 		f.write("EXCEL.NT")
-	elif overall-status == "SUFFICIENT"
-		f.write("SUFFICNT"
+	elif overall-status == "SUFFICIENT":
+		f.write("SUFFICNT")
 	else:
 		f.write(overall_status)
 	f.close()
