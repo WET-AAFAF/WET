@@ -223,6 +223,7 @@ for i in range(daynum-6,daynum):
 		daysolar[i]=json_data["days"][i-daynum+6]["solarenergy"]
 		daywind[i]=json_data["days"][i-daynum+6]["winddir"]
 		cumrain[i]=json_data["days"][i-daynum+6]["precip"]
+		print(str(daydate) + " -> " + str(cumrain[i]))
 	else:
 		daydate = reporting_date[i]
 		daymonth = daydate.month
@@ -259,6 +260,7 @@ for i in range(daynum-6,daynum):
 
 # get last 30 days beyond last day data to check for dry days
 url = "https://environment.data.gov.uk/hydrology/id/measures/83e1eafc-df1d-4378-a288-16d22bec4945-rainfall-t-86400-mm-qualified/readings.json?min-date=" + min30date + "&max-date=" + maxdate
+# print(url)
 
 data = requests.get(url)
 json_error = 0
@@ -272,18 +274,21 @@ except json.JSONDecodeError as e:
 # print ("Daily rain data")
 
 if json_error == 0:
-	for i in range(0,35): # last two records dont exist
+	for i in range(0,36): # last two records dont exist
 		daydate=json_data["items"][i]["date"]
 		dayrain[i]=json_data["items"][i]["value"]
 
 for i in range (daynum-6,daynum):
 	dayrain[30+i] = cumrain[i]
 
+for i in range (0,30+daynum):
+	print(str(i) + "-> " + str(dayrain[i]))
+
 for i in range (0,daynum):
 	dr_day = 0
-	if dayrain[29+i] > manure_dry_day: #if day is wet then count dry days before
-		for j in range (1,29):
-			if dayrain[29+i-j]<=manure_dry_day:
+	if dayrain[30+i] > manure_dry_day: #if day is wet then count dry days before
+		for j in range (1,30):
+			if dayrain[30+i-j]<=manure_dry_day:
 				dr_day=dr_day+1
 			else:
 				break
