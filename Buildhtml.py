@@ -47,7 +47,6 @@ with open('status.csv', 'r') as csvfile:
 				status_table[table_count][3] = row[6]
 				table_count = table_count - 1
 
-			final_status = row[7]
 			count = count + 1
 		else:
 			ignore_header = 0
@@ -56,6 +55,7 @@ ignore_header = 1
 count=0
 temp_date = date.today()
 future_records = 4
+final_status = "EXCELLENT"
 status_future_table = [["" for _ in range(2)] for _ in range(future_records)]
 status_future_table_full = [["" for _ in range(4)] for _ in range(future_records)]
 
@@ -70,6 +70,8 @@ with open('status_future.csv', 'r') as csvfile:
             status_future_table_full[count][1] = row[7]
             status_future_table_full[count][2] = row[3]
             status_future_table_full[count][3] = row[6]
+            if temp_date == date.today():
+                final_status = row[7]
             count = count + 1
         else:
             ignore_header = 0
@@ -318,7 +320,7 @@ announcement_text = [
 ]
 
 # Programmable fields for the latest weekly update:
-latest_test_date = date.strftime(date.today()-timedelta(1), "%A, %d %B %Y")
+latest_test_date = date.strftime(date.today(), "%A, %d %B %Y")
 latest_test_result = final_status  # Change to "PASS", "CAUTION", or "FAIL"
 
 intro_text = [
