@@ -78,7 +78,7 @@ with open('status_future.csv', 'r') as csvfile:
 
 plt.plot(record_date,ec_95th, 'b' , label = "Modelled values")
 plt.plot(record_date,ec_excellent, 'g' , label = "Excellent/Good Threshold")
-plt.plot(record_date,ec_good, 'y' , label = "Good/Moderate Threshold")
+plt.plot(record_date,ec_good, 'y' , label = "Good/Sufficient Threshold")
 
 plt.xlabel('Date')
 plt.ylabel('Colony forming units per 100ml')
@@ -90,7 +90,7 @@ plt.savefig('ecoli_95th')
 plt.clf()
 
 plt.plot(record_date,ec_90th, 'b' , label = "Modelled values")
-plt.plot(record_date,ec_moderate, 'r' , label = "Moderate/Poor Threshold")
+plt.plot(record_date,ec_moderate, 'r' , label = "Sufficient/Poor Threshold")
 
 plt.xlabel('Date')
 plt.ylabel('Colony forming units per 100ml')
@@ -103,7 +103,7 @@ plt.clf()
 
 plt.plot(record_date,ie_95th, 'b' , label = "Modelled values")
 plt.plot(record_date,ie_excellent, 'g' , label = "Excellent/Good Threshold")
-plt.plot(record_date,ie_good, 'y' , label = "Good/Moderate Threshold")
+plt.plot(record_date,ie_good, 'y' , label = "Good/Sufficient Threshold")
 
 plt.xlabel('Date')
 plt.ylabel('Colony forming units per 100ml')
@@ -115,7 +115,7 @@ plt.savefig('ie_95th')
 plt.clf()
 
 plt.plot(record_date,ie_90th, 'b' , label = "Modelled values")
-plt.plot(record_date,ie_moderate, 'r' , label = "Moderate/Poor Threshold")
+plt.plot(record_date,ie_moderate, 'r' , label = "Sufficient/Poor Threshold")
 
 plt.xlabel('Date')
 plt.ylabel('Colony forming units per 100ml')
