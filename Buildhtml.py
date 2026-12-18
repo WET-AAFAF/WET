@@ -10,6 +10,8 @@ count = 0
 ignore_header = 1
 table_length = 30 
 future_records = 4
+max_ecoli = 2001 # max value to display on graphs
+max_ie = 1001
 
 with open('status.csv', 'r') as csvfile:
 	readCSV = csv.reader(csvfile, delimiter=',')
@@ -31,25 +33,31 @@ ie_moderate = [185] * (maxrecs-1)
 status_table = [["" for _ in range(4)] for _ in range(table_length)]
 
 with open('status.csv', 'r') as csvfile:
-
-	readCSV = csv.reader(csvfile, delimiter=',')
-	for row in readCSV:
-		if ignore_header == 0:
-			record_date[count] = date.strptime(row[0],'%Y-%m-%d')
-			ec_95th[count] = float(row[1])
-			ec_90th[count] = float(row[2])
-			ie_95th[count] = float(row[4])
-			ie_90th[count] = float(row[5])
-			if record_date[count] >= date.today() - timedelta(table_length):
-				status_table[table_count][0] = date.strftime(record_date[count],"%d-%m-%y")
-				status_table[table_count][1] = row[7]
-				status_table[table_count][2] = row[3]
-				status_table[table_count][3] = row[6]
-				table_count = table_count - 1
-
-			count = count + 1
-		else:
-			ignore_header = 0
+    readCSV = csv.reader(csvfile, delimiter=',')
+    for row in readCSV:
+        if ignore_header == 0:
+            record_date[count] = date.strptime(row[0],'%Y-%m-%d')
+            ec_95th[count] = float(row[1])
+            if ec_95th[count] > max_ecoli:
+                ec_95th[count] = max_ecoli
+            ec_90th[count] = float(row[2])
+            if ec_90th[count] > max_ecoli:
+                ec_90th[count] = max_ecoli
+            ie_95th[count] = float(row[4])
+            if ie_95th[count] > max_ie:
+                ie_95th[count] = max_ie
+            ie_90th[count] = float(row[5])
+            if ie_90th[count] > max_ie:
+                ie_90th[count] = max_ie
+            if record_date[count] >= date.today() - timedelta(table_length):
+                status_table[table_count][0] = date.strftime(record_date[count],"%d-%m-%y")
+                status_table[table_count][1] = row[7]
+                status_table[table_count][2] = row[3]
+                status_table[table_count][3] = row[6]
+                table_count = table_count - 1
+            count = count + 1
+        else:
+            ignore_header = 0
 
 ignore_header = 1
 count=0
@@ -83,7 +91,7 @@ plt.plot(record_date,ec_good, 'y' , label = "Good/Sufficient Threshold")
 plt.xlabel('Date')
 plt.ylabel('Colony forming units per 100ml')
 plt.title('8 Day Rolling Model - Bathing Water Quality: e.Coli 95th Percentile')
-plt.legend()
+plt.legend(loc='upper left')
 fig.autofmt_xdate()
 
 plt.savefig('ecoli_95th')
@@ -95,7 +103,7 @@ plt.plot(record_date,ec_moderate, 'r' , label = "Sufficient/Poor Threshold")
 plt.xlabel('Date')
 plt.ylabel('Colony forming units per 100ml')
 plt.title('8 Day Rolling Model - Bathing Water Quality: e.Coli 90th percentile')
-plt.legend()
+plt.legend(loc='upper left')
 fig.autofmt_xdate()
 
 plt.savefig('ecoli_90th')
@@ -108,7 +116,7 @@ plt.plot(record_date,ie_good, 'y' , label = "Good/Sufficient Threshold")
 plt.xlabel('Date')
 plt.ylabel('Colony forming units per 100ml')
 plt.title('8 Day Rolling Model - Bathing Water Quality: Enterococcus 95th Percentile')
-plt.legend()
+plt.legend(loc='upper left')
 fig.autofmt_xdate()
 
 plt.savefig('ie_95th')
@@ -120,7 +128,7 @@ plt.plot(record_date,ie_moderate, 'r' , label = "Sufficient/Poor Threshold")
 plt.xlabel('Date')
 plt.ylabel('Colony forming units per 100ml')
 plt.title('8 Day Rolling Model - Bathing Water Quality: Enterococcus 90th Percentile')
-plt.legend()
+plt.legend(loc='upper left')
 fig.autofmt_xdate()
 
 plt.savefig('ie_90th')
