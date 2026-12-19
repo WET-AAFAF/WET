@@ -146,6 +146,7 @@ overflow = [[None for _ in range(2)] for _ in range(1000)] # store 1000 storm ov
 measurements = [[0 for _ in range(2)] for _ in range (daynum+1)] #store measurements for days
 pollution_limit = 100 # If measurement is more than limit higher, then bacterial score is adjusted
 overall_json_error = 0 # if any of the json queries fail, then set to 1 and don't update proxies
+status_storm = ["CLEAR"] * (daynum+1)
 
 # get range date strings for last daynum days - has to be day before for mindate and day after for maxdate
 from datetime import date, timedelta
@@ -439,6 +440,7 @@ for i in range (report_num,daynum):
 				overflow_proxy[i] = overflow_proxy[i] + 1 - overflow[j][0].hour/24
 			else: # ends on day
 				overflow_proxy[i] = overflow_proxy[i] + overflow[j][1].hour/24
+			status_storm[i] = "SPILLING"
 #	print ("Day: " + str(check_date) + " Overflow CFU " + str(round(overflow_proxy[i],2)))
 
 # Get existing measurements
@@ -603,7 +605,7 @@ status_ie = [""] * (daynum+1)
 
 with open("status.csv","w") as f:
 	writer=csv.writer(f)
-	writer.writerow(["Date","EC 95th","EC 90th","EC Status","IE 95th","IE 90th","IE Status","Overall Status"])
+	writer.writerow(["Date","EC 95th","EC 90th","EC Status","IE 95th","IE 90th","IE Status","Overall Status","Storm Status"])
 #	writer.writerow(["Date","EC Mean","EC Mean Status","EC STV","EC STV Status","IE Mean","IE Mean Status","IE STV","IE STV Status","Overall Status"])
 	for i in range (number_epa_days,daynum):
 		eightday_score_ecoli = [0] * number_epa_days
@@ -677,8 +679,11 @@ with open("status.csv","w") as f:
 		else: 
 			overall_status = "EXCELLENT"
 
+		if status_storm[i] == "SPILLING":
+			overall_status = "SPILLING"
+
 #		writer.writerow ([reporting_date[i], int(round(eightday_mean_ecoli[i],0)), status_mean_ecoli[i], int(round(eightday_stv_ecoli[i],0)), status_stv_ecoli[i], int(round(eightday_mean_ie[i],0)), status_mean_ie[i], int(round(eightday_stv_ie[i],0)), status_stv_ie[i], overall_status])
-		writer.writerow ([reporting_date[i], int(round(eightday_95th_ecoli[i],0)), int(round(eightday_90th_ecoli[i],0)), status_ecoli[i], int(round(eightday_95th_ie[i],0)), int(round(eightday_90th_ie[i],0)), status_ie[i], overall_status])
+		writer.writerow ([reporting_date[i], int(round(eightday_95th_ecoli[i],0)), int(round(eightday_90th_ecoli[i],0)), status_ecoli[i], int(round(eightday_95th_ie[i],0)), int(round(eightday_90th_ie[i],0)), status_ie[i], overall_status, status_storm[i]])
 	f.close()
 	
 with open("message.txt","w",encoding="utf-8") as f:
