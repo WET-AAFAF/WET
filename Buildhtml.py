@@ -148,10 +148,10 @@ def generate_status_html(logo_url, top_announcement, latest_date, latest_status,
 
     # Get text color for the programmable latest status line
     status_clean = str(latest_status).strip().upper()
-	if status_clean = "SPILLING":
-	    badge_bg, status_text_color = styles.get("", ("#ffffff", "#222222"))	
-	else:
-		badge_bg, status_text_color = styles.get(status_clean, ("#ffffff", "#222222"))
+    if status_clean == "SPILLING":
+        badge_bg, status_text_color = styles.get("", ("#ffffff", "#222222"))	
+    else:
+        badge_bg, status_text_color = styles.get(status_clean, ("#ffffff", "#222222"))
 
     # 1. Start wrapper and add Centered Logo
     html = [
