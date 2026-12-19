@@ -142,7 +142,8 @@ def generate_status_html(logo_url, top_announcement, latest_date, latest_status,
         "EXCELLENT": ("#cce5ff", "#004085"), #Light blue bg, dark blue text
         "GOOD": ("#d4edda", "#155724"),     # Light green bg, dark green text
         "SUFFICIENT": ("#fff3cd", "#856404"),  # Light amber bg, dark amber text
-        "POOR": ("#f8d7da", "#721c24")      # Light red bg, dark red text
+        "POOR": ("#f8d7da", "#721c24"), # Light red bg, dark red text
+        "SPILING": ("#222222", "#ffffff")      # Black bg, white text
     }
 
     # Get text color for the programmable latest status line
