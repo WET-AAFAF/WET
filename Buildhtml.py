@@ -72,9 +72,9 @@ with open('status_future.csv', 'r') as csvfile:
     for row in readCSV:
         if ignore_header == 0:
             temp_date = date.strptime(row[0],'%Y-%m-%d')
-            status_future_table[count][0] = date.strftime(temp_date,"%d-%m-%y")
+            status_future_table[count][0] = date.strftime(temp_date,"%A %d-%m-%y")
             status_future_table[count][1] = row[7]
-            status_future_table_full[count][0] = date.strftime(temp_date,"%d-%m-%y")
+            status_future_table_full[count][0] = date.strftime(temp_date,"%A %d-%m-%y")
             status_future_table_full[count][1] = row[7]
             status_future_table_full[count][2] = row[3]
             status_future_table_full[count][3] = row[6]
