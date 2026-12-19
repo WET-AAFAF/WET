@@ -346,6 +346,7 @@ if json_error == 0:
 		overflow[count][0] = datetime.fromtimestamp(int(json_data["features"][0]["attributes"]["StatusStart"])/1000)
 		overflow[count][1] = datetime.now()
 		count = count + 1
+		status_storm[daynum-4] = "SPILLING"
 
 # Estimate if likely to overflow
 for i in range (daynum-4,daynum):
@@ -370,8 +371,6 @@ for i in range (daynum-4,daynum):
 				overflow_proxy[i] = overflow_proxy[i] + 1 - overflow[j][0].hour/24
 			else: # ends on day
 				overflow_proxy[i] = overflow_proxy[i] + overflow[j][1].hour/24
-			if i == daynum-4:
-				status_storm = "SPILLING"
 	print ("Day: " + str(check_date) + " Overflow CFU " + str(round(overflow_proxy[i],2)))
 
 # Calculate proxies in range of report_num to daynum
@@ -572,6 +571,9 @@ with open("status_future.csv","w") as f:
 			overall_status = "GOOD"
 		else: 
 			overall_status = "EXCELLENT"
+
+		if status_storm[i] == "SPILLING":
+			overall_status = "SPILLING"
 
 #		writer.writerow ([reporting_date[i], int(round(eightday_mean_ecoli[i],0)), status_mean_ecoli[i], int(round(eightday_stv_ecoli[i],0)), status_stv_ecoli[i], int(round(eightday_mean_ie[i],0)), status_mean_ie[i], int(round(eightday_stv_ie[i],0)), status_stv_ie[i], overall_status])
 		writer.writerow ([reporting_date[i], int(round(eightday_95th_ecoli[i],0)), int(round(eightday_90th_ecoli[i],0)), status_ecoli[i], int(round(eightday_95th_ie[i],0)), int(round(eightday_90th_ie[i],0)), status_ie[i], overall_status, status_storm[i]])
