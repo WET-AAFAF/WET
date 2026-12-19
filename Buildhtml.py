@@ -143,7 +143,7 @@ def generate_status_html(logo_url, top_announcement, latest_date, latest_status,
         "GOOD": ("#d4edda", "#155724"),     # Light green bg, dark green text
         "SUFFICIENT": ("#fff3cd", "#856404"),  # Light amber bg, dark amber text
         "POOR": ("#f8d7da", "#721c24"), # Light red bg, dark red text
-        "SPILING": ("#222222", "#ffffff")      # Black bg, white text
+		"SPILLING": ("#222222", "#ffffff")      # Black bg, white text
     }
 
     # Get text color for the programmable latest status line
@@ -395,7 +395,8 @@ def generate_status_html_1(latest_date, latest_status):
         "GOOD": ("#d4edda", "#155724"),     # Light green bg, dark green text
         "SUFFICIENT": ("#fff3cd", "#856404"),  # Light amber bg, dark amber text
         "POOR": ("#f8d7da", "#721c24")      # Light red bg, dark red text
-    }
+		"SPILLING": ("#222222", "#ffffff")      # Black bg, white text
+  }
 
     # Get text color for the programmable latest status line
     status_clean = str(latest_status).strip().upper()
@@ -433,6 +434,7 @@ def generate_status_html_2(headers, message, rows):
         "GOOD": ("#d4edda", "#155724"),     # Light green bg, dark green text
         "SUFFICIENT": ("#fff3cd", "#856404"),  # Light amber bg, dark amber text
         "POOR": ("#f8d7da", "#721c24")      # Light red bg, dark red text
+		"SPILLING": ("#222222", "#ffffff")      # Black bg, white text
     }
 
     # 1. Start wrapper 
@@ -515,7 +517,8 @@ def generate_status_html_3(headers, future_rows):
         "GOOD": ("#d4edda", "#155724"),     # Light green bg, dark green text
         "SUFFICIENT": ("#fff3cd", "#856404"),  # Light amber bg, dark amber text
         "POOR": ("#f8d7da", "#721c24")      # Light red bg, dark red text
-    }
+  		"SPILLING": ("#222222", "#ffffff")      # Black bg, white text
+  }
     # 1. Start wrapper 
     html = [
         '<div style="font-family: Arial, sans-serif; max-width: 900px; margin: 0 auto; color: #222222;">'
