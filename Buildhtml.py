@@ -50,7 +50,7 @@ with open('status.csv', 'r') as csvfile:
             if ie_90th[count] > max_ie:
                 ie_90th[count] = max_ie
             if record_date[count] >= date.today() - timedelta(table_length):
-                status_table[table_count][0] = date.strftime(record_date[count],"%d-%m-%y")
+                status_table[table_count][0] = date.strftime(record_date[count],"%A %d-%m-%y")
                 status_table[table_count][1] = row[7]
                 status_table[table_count][2] = row[3]
                 status_table[table_count][3] = row[6]
@@ -394,7 +394,7 @@ def generate_status_html_1(latest_date, latest_status):
         "EXCELLENT": ("#cce5ff", "#004085"), #Light blue bg, dark blue text
         "GOOD": ("#d4edda", "#155724"),     # Light green bg, dark green text
         "SUFFICIENT": ("#fff3cd", "#856404"),  # Light amber bg, dark amber text
-        "POOR": ("#f8d7da", "#721c24")      # Light red bg, dark red text
+        "POOR": ("#f8d7da", "#721c24"),     # Light red bg, dark red text
 		"SPILLING": ("#222222", "#ffffff")      # Black bg, white text
   }
 
@@ -433,7 +433,7 @@ def generate_status_html_2(headers, message, rows):
         "EXCELLENT": ("#cce5ff", "#004085"), #Light blue bg, dark blue text
         "GOOD": ("#d4edda", "#155724"),     # Light green bg, dark green text
         "SUFFICIENT": ("#fff3cd", "#856404"),  # Light amber bg, dark amber text
-        "POOR": ("#f8d7da", "#721c24")      # Light red bg, dark red text
+        "POOR": ("#f8d7da", "#721c24"),   # Light red bg, dark red text
 		"SPILLING": ("#222222", "#ffffff")      # Black bg, white text
     }
 
@@ -516,7 +516,7 @@ def generate_status_html_3(headers, future_rows):
         "EXCELLENT": ("#cce5ff", "#004085"), #Light blue bg, dark blue text
         "GOOD": ("#d4edda", "#155724"),     # Light green bg, dark green text
         "SUFFICIENT": ("#fff3cd", "#856404"),  # Light amber bg, dark amber text
-        "POOR": ("#f8d7da", "#721c24")      # Light red bg, dark red text
+        "POOR": ("#f8d7da", "#721c24"),     # Light red bg, dark red text
   		"SPILLING": ("#222222", "#ffffff")      # Black bg, white text
   }
     # 1. Start wrapper 
