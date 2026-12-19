@@ -34,7 +34,10 @@ if json_error == 0:
   status = json_data["features"][0]["attributes"]["Current_State"]
   statusstarttime = datetime.fromtimestamp(int(json_data["features"][0]["attributes"]["StatusStart"])/1000)
   latesteventstarttime = datetime.fromtimestamp(int(json_data["features"][0]["attributes"]["LatestEventStart"])/1000)
-  latesteventendtime = datetime.fromtimestamp(int(json_data["features"][0]["attributes"]["LatestEventEnd"])/1000)
+  if status == "Spill":
+    latesteventstarttime = datetime.now()
+  else:
+    latesteventendtime = datetime.fromtimestamp(int(json_data["features"][0]["attributes"]["LatestEventEnd"])/1000)
 
   if status == "Spill":
     if overflow[count-1][0] != statusstarttime: # if new spill
