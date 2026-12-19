@@ -140,6 +140,7 @@ total_cfu_ecoli = [0] * (daynum) # daily cumulative cfu for ecoli
 total_cfu_load_ie = [0] * (daynum) # daily cfu load for ecoli
 total_cfu_ie = [0] * (daynum) # daily cumulative cfu for ecoli
 reporting_date = [date.today()] * (daynum)
+status_storm = ["CLEAR"] * (daynum+1)
 
 overall_json_error = 0 # if any of the json queries fail, then set to 1 and don't update proxies
 
@@ -369,6 +370,8 @@ for i in range (daynum-4,daynum):
 				overflow_proxy[i] = overflow_proxy[i] + 1 - overflow[j][0].hour/24
 			else: # ends on day
 				overflow_proxy[i] = overflow_proxy[i] + overflow[j][1].hour/24
+			if i == daynum-4:
+				status_storm = "SPILLING"
 	print ("Day: " + str(check_date) + " Overflow CFU " + str(round(overflow_proxy[i],2)))
 
 # Calculate proxies in range of report_num to daynum
@@ -496,7 +499,7 @@ status_ie = [""] * (daynum+1)
 
 with open("status_future.csv","w") as f:
 	writer=csv.writer(f)
-	writer.writerow(["Date","EC 95th","EC 90th","EC Status","IE 95th","IE 90th","IE Status","Overall Status"])
+	writer.writerow(["Date","EC 95th","EC 90th","EC Status","IE 95th","IE 90th","IE Status","Overall Status","Storm Status"])
 #	writer.writerow(["Date","EC Mean","EC Mean Status","EC STV","EC STV Status","IE Mean","IE Mean Status","IE STV","IE STV Status","Overall Status"])
 	for i in range (number_epa_days,daynum):
 		eightday_score_ecoli = [0] * number_epa_days
@@ -571,5 +574,5 @@ with open("status_future.csv","w") as f:
 			overall_status = "EXCELLENT"
 
 #		writer.writerow ([reporting_date[i], int(round(eightday_mean_ecoli[i],0)), status_mean_ecoli[i], int(round(eightday_stv_ecoli[i],0)), status_stv_ecoli[i], int(round(eightday_mean_ie[i],0)), status_mean_ie[i], int(round(eightday_stv_ie[i],0)), status_stv_ie[i], overall_status])
-		writer.writerow ([reporting_date[i], int(round(eightday_95th_ecoli[i],0)), int(round(eightday_90th_ecoli[i],0)), status_ecoli[i], int(round(eightday_95th_ie[i],0)), int(round(eightday_90th_ie[i],0)), status_ie[i], overall_status])
+		writer.writerow ([reporting_date[i], int(round(eightday_95th_ecoli[i],0)), int(round(eightday_90th_ecoli[i],0)), status_ecoli[i], int(round(eightday_95th_ie[i],0)), int(round(eightday_90th_ie[i],0)), status_ie[i], overall_status, storm_status[i]])
 	f.close()
