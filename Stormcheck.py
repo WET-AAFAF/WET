@@ -50,9 +50,10 @@ if json_error == 0:
     if latesteventstarttime == overflow[count-1][0]: # record aligns to last one recorded
       if latesteventendtime != overflow[count-1][1]: # update endtime if different
         overflow[count-1][1] = latesteventendtime
-      else: # new spill record
+    else: # new spill record
         overflow[count][0] = latesteventstarttime
         overflow[count][1] = latesteventendtime
+		count = count + 1
 
   # write new file
   with open("ambleside_storm.csv","w") as f:
