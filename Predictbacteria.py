@@ -148,7 +148,7 @@ overall_json_error = 0 # if any of the json queries fail, then set to 1 and don'
 
 with open('ecoli.csv', 'r') as csvfile:
 	readCSV = csv.reader(csvfile, delimiter=',')
-	maxrecs = sum(1 for _ in readCSV)
+	maxrecs = sum(1 for _ in readCSV) # count lines in csv file
 
 count = 0
 with open('ecoli.csv', 'r') as csvfile:
@@ -355,8 +355,8 @@ if json_error == 0:
 # Estimate if likely to overflow
 for i in range (daynum-4,daynum):
   if cumrain[i-1] + cumrain [i] > storm_overflow_limit:
-    overflow[count][0] = datetime.combine(reporting_start + timedelta(8+i),time(0,0,0))
-    overflow[count][1] = datetime.combine(reporting_start + timedelta(8+i),time(23,59,59))
+    overflow[count][0] = datetime.combine(reporting_start + timedelta(i-daynum+4),time(0,0,0))
+    overflow[count][1] = datetime.combine(reporting_start + timedelta(i-daynum+4),time(23,59,59))
     count=count+1
     
 # calculate each storm overflow percentage for each day
@@ -375,6 +375,8 @@ for i in range (daynum-4,daynum):
 				overflow_proxy[i] = overflow_proxy[i] + 1 - overflow[j][0].hour/24
 			else: # ends on day
 				overflow_proxy[i] = overflow_proxy[i] + overflow[j][1].hour/24
+			if overflow_proxy[i] > 1:
+				overflow_proxy[i] = 1
 	print ("Day: " + str(check_date) + " Overflow CFU " + str(round(overflow_proxy[i],2)))
 
 # Calculate proxies in range of report_num to daynum
