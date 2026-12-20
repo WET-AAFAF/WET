@@ -347,7 +347,7 @@ if json_error == 0:
 		if temp_date == overflow[count-1][0]:
 			overflow[count-1][1] = datetime.now()
 		else:
-			overflow[count][0] = 
+			overflow[count][0] = temp_date
 			overflow[count][1] = datetime.now()
 			count = count + 1
 		status_storm[daynum-4] = "SPILLING"
