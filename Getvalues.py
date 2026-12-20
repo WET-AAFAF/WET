@@ -415,6 +415,7 @@ if json_error == 0:
 	statusstarttime = datetime.fromtimestamp(int(json_data["features"][0]["attributes"]["StatusStart"])/1000)
 
 	if status == "Spill":
+		temp_date = datetime.fromtimestamp(int(json_data[]))
 		overflow[count][0] = datetime.fromtimestamp(int(json_data["features"][0]["attributes"]["StatusStart"])/1000)
 		overflow[count][1] = datetime.now()
 		count = count + 1
