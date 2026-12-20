@@ -343,9 +343,13 @@ if json_error == 0:
 	statusstarttime = datetime.fromtimestamp(int(json_data["features"][0]["attributes"]["StatusStart"])/1000)
 
 	if status == "Spill":
-		overflow[count][0] = datetime.fromtimestamp(int(json_data["features"][0]["attributes"]["StatusStart"])/1000)
-		overflow[count][1] = datetime.now()
-		count = count + 1
+		temp_date = datetime.fromtimestamp(int(json_data["features"][0]["attributes"]["StatusStart"])/1000)
+		if temp_date == overflow[count-1][0]:
+			overflow[count-1][1] = datetime.now()
+		else:
+			overflow[count][0] = 
+			overflow[count][1] = datetime.now()
+			count = count + 1
 		status_storm[daynum-4] = "SPILLING"
 
 # Estimate if likely to overflow
