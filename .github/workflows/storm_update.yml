@@ -30,7 +30,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add ambleside_storm_test.csv
+          git add ambleside_storm.csv
           if ! git diff --staged --quiet; then
             git commit -m "Update following changed overflow status"
             git push
