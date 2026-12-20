@@ -7,7 +7,7 @@ overflow = [[None for _ in range (2)] for _ in range(1000)]
 # open historic file
 count = 0
 
-with open('ambleside_storm_test.csv', 'r') as csvfile:
+with open('ambleside_storm.csv', 'r') as csvfile:
 
 	readCSV = csv.reader(csvfile, delimiter=',')
 	for row in readCSV:
@@ -55,7 +55,7 @@ if json_error == 0:
         overflow[count][1] = latesteventendtime
 
   # write new file
-  with open("ambleside_storm_test.csv","w") as f:
+  with open("ambleside_storm.csv","w") as f:
     writer=csv.writer(f)
     for i in range(0,count):
       writer.writerow(["UU-UUP00114","Ambleside WWTW","River Rothay","Start",datetime.strftime(overflow[i][0],'%Y-%m-%dT%H:%M:%S.%fZ'),datetime.strftime(overflow[i][0],'%d/%m/%Y, %H:%M:%S')])
