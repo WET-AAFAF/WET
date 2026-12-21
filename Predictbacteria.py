@@ -381,7 +381,7 @@ for i in range (daynum-4,daynum):
 
 # Calculate proxies in range of report_num to daynum
 carry_forward_proxy = 0
-for i in range(daynum-5,daynum):
+for i in range(daynum-4,daynum):
 	drains[i] = peakrain[i] * visitor [i]
 	urban[i] = cumrain[i] * visitor [i]
 	rural_ec[i] = cumrain[i] * manure_ecoli[dry_day[i]]
