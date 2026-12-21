@@ -43,7 +43,7 @@ wf_school_holidays = [
     (date(2025, 12, 20), date(2026, 1, 6), "Christmas Holiday 2025/26"),
     (date(2026, 2, 14), date(2026, 2, 22), "February Half Term 2026"),
     (date(2026, 3, 28), date(2026, 4, 12), "Easter Holiday 2026"),
-    (date(2026, 5, 4), date(2025, 5, 4), "Early May Bank Holiday 2026"),
+    (date(2026, 5, 4), date(2026, 5, 4), "Early May Bank Holiday 2026"),
     (date(2026, 5, 23), date(2026, 5, 31), "May Half Term 2026"),
     (date(2026, 7, 18), date(2026, 9, 1), "Summer Holiday 2026"),
     # 2026-2027
@@ -51,7 +51,7 @@ wf_school_holidays = [
     (date(2026, 12, 19), date(2027, 1, 4), "Christmas Holiday 2026/27"),
     (date(2027, 2, 13), date(2027, 2, 21), "February Half Term 2027"),
     (date(2027, 3, 26), date(2027, 4, 11), "Easter Holiday 2027"),
-    (date(2027, 5, 3), date(2025, 5, 3), "Early May Bank Holiday 2027"),
+    (date(2027, 5, 3), date(2027, 5, 3), "Early May Bank Holiday 2027"),
     (date(2027, 5, 29), date(2027, 6, 6), "May Half Term 2027"),
     (date(2027, 7, 17), date(2027, 9, 5), "Summer Holiday 2027"),
     # 2027-2028
@@ -59,7 +59,7 @@ wf_school_holidays = [
     (date(2027, 12, 18), date(2028, 1, 4), "Christmas Holiday 2027/28"),
     (date(2028, 2, 12), date(2028, 2, 20), "February Half Term 2028"),
     (date(2028, 4, 1), date(2028, 4, 17), "Easter Holiday 2028"),
-    (date(2028, 5, 1), date(2025, 5, 1), "Early May Bank Holiday 2028"),
+    (date(2028, 5, 1), date(2028, 5, 1), "Early May Bank Holiday 2028"),
     (date(2028, 5, 27), date(2028, 6, 4), "May Half Term 2028"),
     (date(2028, 7, 21), date(2028, 9, 5), "Summer Holiday 2028"),
     # 2028-2029 (Summer 2029 end date pending 2029/30 release)
@@ -67,7 +67,7 @@ wf_school_holidays = [
     (date(2028, 12, 21), date(2029, 1, 3), "Christmas Holiday 2028/29"),
     (date(2029, 2, 17), date(2029, 2, 25), "February Half Term 2029"),
     (date(2029, 3, 30), date(2029, 4, 16), "Easter Holiday 2029"),
-    (date(2029, 5, 7), date(2025, 5, 7), "Early May Bank Holiday 2029"),
+    (date(2029, 5, 7), date(2029, 5, 7), "Early May Bank Holiday 2029"),
     (date(2029, 5, 26), date(2029, 6, 3), "May Half Term 2029"),
     (date(2029, 7, 21), date(2029, 9, 2), "Summer Holiday 2029 (Est. End)"),
 ]
