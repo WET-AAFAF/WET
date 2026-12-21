@@ -387,6 +387,8 @@ for i in range(daynum-4,daynum):
 	rural_ie[i] = cumrain[i] * manure_ie[dry_day[i]]
 	if daywind[i]>= wind_from and daywind[i]<= wind_to:
 		overflow_proxy[i] = storm_cfu/10*overflow_proxy[i]
+	elif i < daynum-1 and daywind[i+1]>= wind_from and daywind[i+1]<= wind_to:
+		overflow_proxy[i] = storm_cfu/flow[i]*overflow_proxy[i]	
 	else:
 		overflow_proxy[i] = 0
 
