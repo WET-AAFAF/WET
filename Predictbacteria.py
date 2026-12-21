@@ -112,6 +112,7 @@ def calc_visitor(check_date: date, sunshine: float) -> float:
 
 # storm overflow
 storm_cfu = 6000000*1843*0.9/3600/24 # cfu in storm overflow
+assumed_flow = 10 # typical flow rate for overflow
 wind_from = 160 # start direction for wind for overflow to affect waterhead
 wind_to = 220 # end direction for wind for overflow to affact waterhead
 storm_overflow_limit = 60 # mm of rain in two previous days likely to cause overflow
@@ -125,7 +126,6 @@ daysolar = [0] * (daynum) #solar energy
 daywind = [0] * (daynum) #wind direction
 inactive_ecoli = [0] * (daynum) # fraction ecoli left alive after day
 inactive_ie = [0] * (daynum) #fraction ie left alive after day
-flow = [0] * (daynum) # calculated Brathay and Rothay flow in m3/s
 overflow_proxy = [0] * (daynum) #storm overflow cfu proxy
 dayrain = [0] * (30+daynum) # daily rainfall for calculation of drydays 
 dry_day = [0] * (daynum) # number of drydays 
@@ -388,12 +388,12 @@ for i in range(daynum-5,daynum):
 	rural_ie[i] = cumrain[i] * manure_ie[dry_day[i]]
 
 	if i < daynum-1 and daywind[i+1]>= wind_from and daywind[i+1]<= wind_to:
-		new_carry_forward_proxy = storm_cfu/flow[i]*overflow_proxy[i]
+		new_carry_forward_proxy = storm_cfu/assumed_flow*overflow_proxy[i]
 	else:
 		new_carry_forward_proxy = 0
 		
 	if daywind[i]>= wind_from and daywind[i]<= wind_to:
-		overflow_proxy[i] = storm_cfu/flow[i]*overflow_proxy[i] + carry_forward_proxy
+		overflow_proxy[i] = storm_cfu/assumed_flow*overflow_proxy[i] + carry_forward_proxy
 	else:
 		overflow_proxy[i] = carry_forward_proxy
 		
