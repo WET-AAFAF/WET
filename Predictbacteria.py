@@ -1,5 +1,6 @@
 import json,requests, time, math, csv, statistics
 from datetime import datetime 
+from datetime import time
 from datetime import date, timedelta
 
 #set global variables
@@ -42,7 +43,7 @@ wf_school_holidays = [
     (date(2025, 12, 20), date(2026, 1, 6), "Christmas Holiday 2025/26"),
     (date(2026, 2, 14), date(2026, 2, 22), "February Half Term 2026"),
     (date(2026, 3, 28), date(2026, 4, 12), "Easter Holiday 2026"),
-    (date(2026, 5, 4), date(2025, 5, 4), "Early May Bank Holiday 2026"),
+    (date(2026, 5, 4), date(2026, 5, 4), "Early May Bank Holiday 2026"),
     (date(2026, 5, 23), date(2026, 5, 31), "May Half Term 2026"),
     (date(2026, 7, 18), date(2026, 9, 1), "Summer Holiday 2026"),
     # 2026-2027
@@ -50,7 +51,7 @@ wf_school_holidays = [
     (date(2026, 12, 19), date(2027, 1, 4), "Christmas Holiday 2026/27"),
     (date(2027, 2, 13), date(2027, 2, 21), "February Half Term 2027"),
     (date(2027, 3, 26), date(2027, 4, 11), "Easter Holiday 2027"),
-    (date(2027, 5, 3), date(2025, 5, 3), "Early May Bank Holiday 2027"),
+    (date(2027, 5, 3), date(2027, 5, 3), "Early May Bank Holiday 2027"),
     (date(2027, 5, 29), date(2027, 6, 6), "May Half Term 2027"),
     (date(2027, 7, 17), date(2027, 9, 5), "Summer Holiday 2027"),
     # 2027-2028
@@ -58,7 +59,7 @@ wf_school_holidays = [
     (date(2027, 12, 18), date(2028, 1, 4), "Christmas Holiday 2027/28"),
     (date(2028, 2, 12), date(2028, 2, 20), "February Half Term 2028"),
     (date(2028, 4, 1), date(2028, 4, 17), "Easter Holiday 2028"),
-    (date(2028, 5, 1), date(2025, 5, 1), "Early May Bank Holiday 2028"),
+    (date(2028, 5, 1), date(2028, 5, 1), "Early May Bank Holiday 2028"),
     (date(2028, 5, 27), date(2028, 6, 4), "May Half Term 2028"),
     (date(2028, 7, 21), date(2028, 9, 5), "Summer Holiday 2028"),
     # 2028-2029 (Summer 2029 end date pending 2029/30 release)
@@ -66,7 +67,7 @@ wf_school_holidays = [
     (date(2028, 12, 21), date(2029, 1, 3), "Christmas Holiday 2028/29"),
     (date(2029, 2, 17), date(2029, 2, 25), "February Half Term 2029"),
     (date(2029, 3, 30), date(2029, 4, 16), "Easter Holiday 2029"),
-    (date(2029, 5, 7), date(2025, 5, 7), "Early May Bank Holiday 2029"),
+    (date(2029, 5, 7), date(2029, 5, 7), "Early May Bank Holiday 2029"),
     (date(2029, 5, 26), date(2029, 6, 3), "May Half Term 2029"),
     (date(2029, 7, 21), date(2029, 9, 2), "Summer Holiday 2029 (Est. End)"),
 ]
@@ -255,8 +256,8 @@ for i in range(daynum-6,daynum):
 	for j in range (0,24):
 		if json_error == 0:
 			hourlyrain=json_data["days"][i-6]["hours"][j]["precip"]
-			if hourlyrain > peak15minraintrigger and i>daynum-5:
-				peakrain[i] = peakrain[i] + hourlyrain - peak15minraintrigger
+			if hourlyrain > peak15minraintrigger*4 and i>daynum-5:
+				peakrain[i] = peakrain[i] + hourlyrain - peak15minraintrigger*4
 	print("Day: " + str(reporting_date[i]) + " Peak:" + str(round(peakrain[i],2)) )
 
 # get last 30 days beyond last day data to check for dry days
@@ -357,6 +358,7 @@ for i in range (daynum-4,daynum):
   if cumrain[i-1] + cumrain [i] > storm_overflow_limit:
     overflow[count][0] = datetime.combine(reporting_start + timedelta(i-daynum+4),time(0,0,0))
     overflow[count][1] = datetime.combine(reporting_start + timedelta(i-daynum+4),time(23,59,59))
+	status_storm[i] = "SPILLING"
     count=count+1
     
 # calculate each storm overflow percentage for each day
@@ -364,7 +366,7 @@ for i in range (daynum-4,daynum):
 for i in range (daynum-4,daynum):
 	overflow_proxy[i]=0
 	for j in range (0,count):
-		check_date = reporting_end - timedelta(daynum-i)
+		check_date = reporting_end - timedelta(daynum-i-1)
 
 		if overflow[j][0].date() <= check_date <= overflow[j][1].date(): # is in overflow
 			if check_date > overflow[j][0].date() and check_date < overflow[j][1].date(): #full day discharge
