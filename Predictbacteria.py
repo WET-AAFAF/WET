@@ -380,17 +380,24 @@ for i in range (daynum-4,daynum):
 	print ("Day: " + str(check_date) + " Overflow CFU " + str(round(overflow_proxy[i],2)))
 
 # Calculate proxies in range of report_num to daynum
-for i in range(daynum-4,daynum):
+carry_forward_proxy = 0
+for i in range(daynum-5,daynum):
 	drains[i] = peakrain[i] * visitor [i]
 	urban[i] = cumrain[i] * visitor [i]
 	rural_ec[i] = cumrain[i] * manure_ecoli[dry_day[i]]
 	rural_ie[i] = cumrain[i] * manure_ie[dry_day[i]]
-	if daywind[i]>= wind_from and daywind[i]<= wind_to:
-		overflow_proxy[i] = storm_cfu/10*overflow_proxy[i]
-	elif i < daynum-1 and daywind[i+1]>= wind_from and daywind[i+1]<= wind_to:
-		overflow_proxy[i] = storm_cfu/flow[i]*overflow_proxy[i]	
+
+	if i < daynum-1 and daywind[i+1]>= wind_from and daywind[i+1]<= wind_to:
+		new_carry_forward_proxy = storm_cfu/flow[i]*overflow_proxy[i]
 	else:
-		overflow_proxy[i] = 0
+		new_carry_forward_proxy = 0
+		
+	if daywind[i]>= wind_from and daywind[i]<= wind_to:
+		overflow_proxy[i] = storm_cfu/flow[i]*overflow_proxy[i] + carry_forward_proxy
+	else:
+		overflow_proxy[i] = carry_forward_proxy
+		
+	carry_forward_proxy = new_carry_forward_proxy
 
 with open("proxies_future.csv", "w") as f:
 	writer = csv.writer(f)
