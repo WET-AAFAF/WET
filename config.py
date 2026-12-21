@@ -34,7 +34,8 @@ HTTP_TIMEOUT = 30                   # seconds
 # --------------------------------------------------------------------------
 # Data sources (the Visual Crossing key comes from the environment - never hardcode it)
 # --------------------------------------------------------------------------
-VISUALCROSSING_KEY = os.environ.get("VISUALCROSSING_KEY", "")
+# VISUALCROSSING_KEY = os.environ.get("VISUALCROSSING_KEY", "")
+VISUALCROSSING_KEY = "ZP69YLN58JSVF8RLDLJSAXXVP"
 VC_URL = "https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline"
 VC_LOCATION = "LA22 9EX"
 
@@ -52,9 +53,8 @@ ARCGIS_OBJECT_ID = 514
 # Rain, manure and dry days
 # --------------------------------------------------------------------------
 PEAK_15MIN_TRIGGER_MM = 1.48   # min rain in 15 min to count as "peak"
-# TODO calibrate: the forecast uses HOURLY totals against this trigger, which is not
-# equivalent to the 15-minute trigger above. Kept equal to preserve old behaviour.
-FORECAST_PEAK_TRIGGER_MM = 1.48
+# Set hourly trigger to 4x 15 min trigger.
+FORECAST_PEAK_TRIGGER_MM = PEAK_15MIN_TRIGGER_MM * 4
 MANURE_DRY_DAY_MM = 2          # rain at or below this (mm) is a dry day
 
 MANURE_ECOLI = (

@@ -98,11 +98,11 @@ def _dry_run_before(rain: dict[date, float], day: date) -> int:
 
 
 def dry_day_index(rain: dict[date, float], day: date) -> int:
-    """Matches Getvalues.py: judged on the previous day's rain, taking the larger of the
+    """judged on the current day's rain, taking the larger of the
     last two days' values. (Predictbacteria.py used the same day's rain, one day later -
     check with a before/after diff that this is the convention you want.)"""
-    return max(_dry_run_before(rain, day - timedelta(1)),
-               _dry_run_before(rain, day - timedelta(2)))
+    return max(_dry_run_before(rain, day),
+               _dry_run_before(rain, day - timedelta(1)))
 
 
 # --------------------------------------------------------------------------
