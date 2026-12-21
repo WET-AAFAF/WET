@@ -355,11 +355,11 @@ if json_error == 0:
 
 # Estimate if likely to overflow
 for i in range (daynum-4,daynum):
-  if cumrain[i-1] + cumrain [i] > storm_overflow_limit:
-    overflow[count][0] = datetime.combine(reporting_start + timedelta(i-daynum+4),time(0,0,0))
-    overflow[count][1] = datetime.combine(reporting_start + timedelta(i-daynum+4),time(23,59,59))
-	status_storm[i] = "SPILLING"
-    count=count+1
+	if cumrain[i-1] + cumrain [i] > storm_overflow_limit:
+		overflow[count][0] = datetime.combine(reporting_start + timedelta(i-daynum+4),time(0,0,0))
+		overflow[count][1] = datetime.combine(reporting_start + timedelta(i-daynum+4),time(23,59,59))
+		status_storm[i] = "SPILLING"
+		count=count+1
     
 # calculate each storm overflow percentage for each day
 
