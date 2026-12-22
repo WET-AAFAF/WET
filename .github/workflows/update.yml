@@ -53,7 +53,7 @@ jobs:
           git add report/status_report.html
           git add report/forecast_detail.html
           git add report/forecast_table.html
-          git add report/headline.html.html
+          git add report/headline.html
           git add report/history_table.html
           git add report/recent_summary.html
           git add report/spill_status.html
