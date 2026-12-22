@@ -69,7 +69,7 @@ def run(forecast: bool = True, today: date | None = None) -> None:
     hourly_peak = (attempt("hourly forecast", sources.fetch_hourly_peak, {}, today, fc_end,
                            cfg.FORECAST_PEAK_TRIGGER_MM, bucket=soft_failed) if n_fc else {})
 
-    events = sources.read_overflow_events(cfg.STORM_CSV)
+    events = storage.read_overflow_events(cfg.STORM_CSV)
     spill_start = attempt("storm status", sources.fetch_current_spill, None, bucket=soft_failed)
     if spill_start:
         events = [e for e in events if e[0] != spill_start] + [(spill_start, datetime.now(UTC))]
@@ -118,7 +118,8 @@ def run(forecast: bool = True, today: date | None = None) -> None:
     storage.write_status(cfg.STATUS_CSV, obs, status[:n_obs])
 
     # ---- outputs: forecast (only if everything it relies on worked) ----------
-    if n_fc and not failed and not soft_failed:
+    forecast_written = bool(n_fc and not failed and not soft_failed)
+    if forecast_written:
         storage.write_proxies(cfg.PROXIES_FUTURE_CSV, fut)
         for ind in cfg.INDICATORS:
             storage.write_cfu(cfg.DATA_DIR / ind.future_csv_name, ind.label, fut,
@@ -133,6 +134,18 @@ def run(forecast: bool = True, today: date | None = None) -> None:
         storage.write_message(cfg.MESSAGE_TXT, "SPILLING")
     elif last:
         storage.write_message(cfg.MESSAGE_TXT, cfg.DISPLAY.get(last.overall, last.overall))
+    # report.py relies on this: it must never show a stale or missing result as a good one
+    storage.write_summary(cfg.SUMMARY_JSON, {
+        "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        "today": today.isoformat(),
+        "observed_through": obs[-1].date.isoformat() if obs else None,
+        "observed_ok": not failed,
+        "forecast_ok": forecast_written,
+        "spilling_now": spill_start is not None,
+        "spill_start": spill_start.isoformat() if spill_start else None,
+        "spill_status_ok": "storm status" not in soft_failed,   # False = we do not know
+        "failed_sources": failed + soft_failed,
+    })
     if failed:
         log.error("observed data incomplete (%s): wrote %s instead of %s",
                   ", ".join(failed), cfg.PROXIES_ERROR_CSV.name, cfg.PROXIES_CSV.name)

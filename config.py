@@ -34,8 +34,7 @@ HTTP_TIMEOUT = 30                   # seconds
 # --------------------------------------------------------------------------
 # Data sources (the Visual Crossing key comes from the environment - never hardcode it)
 # --------------------------------------------------------------------------
-# VISUALCROSSING_KEY = os.environ.get("VISUALCROSSING_KEY", "")
-VISUALCROSSING_KEY = "ZP69YLN58JSVF8RLDLJSAXXVP"
+VISUALCROSSING_KEY = os.environ.get("VISUALCROSSING_KEY", "")
 VC_URL = "https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline"
 VC_LOCATION = "LA22 9EX"
 
@@ -53,8 +52,9 @@ ARCGIS_OBJECT_ID = 514
 # Rain, manure and dry days
 # --------------------------------------------------------------------------
 PEAK_15MIN_TRIGGER_MM = 1.48   # min rain in 15 min to count as "peak"
-# Set hourly trigger to 4x 15 min trigger.
-FORECAST_PEAK_TRIGGER_MM = PEAK_15MIN_TRIGGER_MM * 4
+# TODO calibrate: the forecast uses HOURLY totals against this trigger, which is not
+# equivalent to the 15-minute trigger above. Kept equal to preserve old behaviour.
+FORECAST_PEAK_TRIGGER_MM = 1.48
 MANURE_DRY_DAY_MM = 2          # rain at or below this (mm) is a dry day
 
 MANURE_ECOLI = (
@@ -219,3 +219,20 @@ Z_95TH = 1.64485
 
 # 8-character display text
 DISPLAY = {"EXCELLENT": "EXCEL.NT", "SUFFICIENT": "SUFFICNT"}
+
+
+# --------------------------------------------------------------------------
+# Web report (report.py)
+# --------------------------------------------------------------------------
+REPORT_DIR = Path(os.environ.get("BATHING_REPORT_DIR", str(DATA_DIR / "report")))
+SUMMARY_JSON = DATA_DIR / "summary.json"          # written by main.py, read by report.py
+CONTENT_JSON = Path(__file__).with_name("content.json")   # all the page wording
+# Where the graphs will be served from, e.g. https://aafaf.uk/wp-content/uploads/2026/12/
+# Empty = relative file names (fine when the page and images are uploaded together).
+IMAGE_BASE_URL = os.environ.get("BATHING_IMAGE_BASE_URL", "")
+TABLE_DAYS = 30           # rows in the history table
+RECENT_SUMMARY_DAYS = 7   # days in the recent-summary box (yesterday first)
+GRAPH_DAYS = 365          # days shown in the graphs (the latest N, if more exist)
+STALE_AFTER_DAYS = 2      # newest modelled day older than this -> page shows UNAVAILABLE
+STALE_AFTER_HOURS = 36    # summary.json older than this -> page shows UNAVAILABLE
+LOG_SCALE = True          # graphs: log y-axis instead of clipping large values

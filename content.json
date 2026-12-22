@@ -1,0 +1,87 @@
+{
+  "_note": "All page wording lives here. Paragraphs may contain simple HTML (<em>, <br>, <a>). {start} is replaced by the model start date. Wording is the original text with typos fixed; entries marked DRAFT are new and need approval before publishing. DRAFT: the 'spill.subject' wording (e.g. name the specific overflow, such as 'The United Utilities storm overflow at Ambleside') needs checking.",
+  "logo_url": "https://aafaf.uk/wp-content/uploads/2026/02/Wet_transparent-logo-smaller.png",
+  "logo_alt": "WET - Waterhead E.coli Testing logo",
+  "announcement": [
+    "For a second year, Lakes Parish Council and AAFAF have teamed up to monitor water quality at Waterhead. Waterhead, near Ambleside, is on the shore of Windermere and is a place where residents, visitors, and their dogs regularly access the lake.",
+    "From before Easter until the end of October half term, lake water was collected from the end of the public pier at Waterhead and sent away to be professionally tested at Simplex labs to accurately measure the amount of <em>E. coli</em> and Intestinal Enterococci bacteria present.",
+    "The results were posted here and on noticeboards at Waterhead.",
+    "Based on those results, a model was developed to estimate the levels of both bacteria in the water at Waterhead from environmental readings such as rainfall and sunshine, together with storm overflow information.",
+    "This webpage shows the output of that model, which will be backed up by weekly physical measurements between Easter and October."
+  ],
+  "headline_label": "Estimated water quality on",
+  "headline_caption": "Calculated daily using environmental data and calibrated with occasional physical water tests",
+  "intro": [
+    "Waterhead is not currently designated as a bathing water site, and there is no designated bathing water anywhere in the northern basin of the lake, so the Environment Agency do not routinely test the quality of the water here. However, the area of the lake close to Waterhead is used for many water activities.",
+    "The WET Project was therefore set up by local volunteers to provide information to water users.",
+    "The UK system for bathing water quality is based on average results over four years, so whilst it gives an indication of whether the spot is normally in a suitable condition for bathing, it does not provide easily-accessible information on the current situation. The WET Project has modified this methodology using a rolling window of 8 days of modelled output to generate a contemporaneous quality estimate."
+  ],
+  "status_key": {
+    "EXCELLENT": "A result of EXCELLENT suggests that Waterhead is safe to swim on the day modelled.",
+    "GOOD": "A result of GOOD suggests that Waterhead is generally safe to swim on the day modelled.",
+    "SUFFICIENT": "A result of SUFFICIENT suggests that Waterhead is possibly safe on the day modelled for water users with limited immersion, but unsafe for children, the elderly, or those with compromised health.",
+    "POOR": "A result of POOR suggests that Waterhead is unsafe for all water-users on the day modelled.",
+    "SPILLING": "DRAFT: SPILLING means the United Utilities storm overflow at Waterhead is discharging, or is expected to discharge, on that day. Avoid contact with the water.",
+    "UNAVAILABLE": "DRAFT: UNAVAILABLE means the model has not updated recently, so no estimate is shown. Please check the noticeboards at Waterhead."
+  },
+  "forecast_intro": "By feeding in forecast weather data for today and the next three days, a prediction of the upcoming likely bathing water quality can be made, as shown below.",
+  "forecast_caption": "Predicted water quality based on forecast environmental data",
+  "graphs_intro": "The graphs below show the model results since {start}, based on the 2026 WET Project testing. Results are updated daily based on that rolling 8-day calculation.",
+  "history_intro": "The table below summarises the last 30 days of results from the model.",
+  "history_caption": "Estimated water quality based on environmental data and occasional tests",
+  "disclaimer": "DRAFT: These are modelled estimates, not laboratory results. Conditions can change quickly, particularly after heavy rain. If in doubt, stay out of the water.",
+  "end": [
+    "To contact the WET project please email: <a href=\"mailto:WET@aafaf.uk\">WET@aafaf.uk</a>",
+    "With grateful thanks to our funders - Lakes Parish Council and the Penny Conservation Charity"
+  ],
+  "table_headers": [
+    "Date",
+    "Overall Status",
+    "e.Coli Status",
+    "Enterococcus Status"
+  ],
+  "forecast_headers": [
+    "Date",
+    "Predicted Water Quality"
+  ],
+  "charts": {
+    "ecoli_95th": {
+      "title": "E. coli: 95th percentile (8-day rolling model)",
+      "alt": "Graph of the modelled E. coli 95th percentile over time, shaded by Excellent and Good bands"
+    },
+    "ie_95th": {
+      "title": "Enterococcus: 95th percentile (8-day rolling model)",
+      "alt": "Graph of the modelled Enterococcus 95th percentile over time, shaded by Excellent and Good bands"
+    },
+    "ecoli_90th": {
+      "title": "E. coli: 90th percentile (8-day rolling model)",
+      "alt": "Graph of the modelled E. coli 90th percentile over time, with the Sufficient/Poor limit"
+    },
+    "ie_90th": {
+      "title": "Enterococcus: 90th percentile (8-day rolling model)",
+      "alt": "Graph of the modelled Enterococcus 90th percentile over time, with the Sufficient/Poor limit"
+    }
+  },
+  "recent_summary": {
+    "title": "Last {n} days",
+    "subtitle": "Modelled water quality, most recent first",
+    "none": "No modelled results are currently available.",
+    "late_note": "The most recent modelled day is {date}."
+  },
+  "spill": {
+    "title": "Storm overflow status",
+    "subject": "The storm overflow",
+    "headline_spilling": "SPILLING NOW",
+    "headline_clear": "NOT SPILLING",
+    "headline_unknown": "STATUS UNAVAILABLE",
+    "spilling_since": "{subject} is currently spilling. The spill started on {start}, {elapsed} ago.",
+    "spilling_no_start": "{subject} is currently spilling. The start time is not available.",
+    "previous_spill": "The previous spill started on {start} and lasted {duration}. It ended on {end} ({ago}).",
+    "not_spilling": "{subject} is not currently spilling.",
+    "last_spill": "The last spill started on {start} and lasted {duration}. It ended on {end} ({ago}).",
+    "last_recorded": "The last recorded spill started on {start} and lasted {duration}. It ended on {end} ({ago}).",
+    "no_spills": "No spills are recorded in the data available.",
+    "no_history": "The spill history is not currently available.",
+    "unknown": "The current overflow status could not be read recently, so it is not shown."
+  }
+}

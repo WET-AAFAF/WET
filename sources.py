@@ -2,7 +2,6 @@
 and raises SourceError on any failure, so the caller decides what a failure means."""
 from __future__ import annotations
 
-import csv
 import logging
 from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
@@ -127,29 +126,6 @@ def fetch_hourly_peak(start: date, end: date, trigger: float) -> dict[date, floa
 # --------------------------------------------------------------------------
 # United Utilities storm overflow
 # --------------------------------------------------------------------------
-_STORM_TIME = "%Y-%m-%dT%H:%M:%S.%fZ"
-
-
-def read_overflow_events(path) -> list[tuple[datetime, datetime]]:
-    """Start/Stop rows -> [(start, stop)] as UTC-aware datetimes. Unpaired rows are ignored."""
-    events: list[tuple[datetime, datetime]] = []
-    try:
-        f = open(path, newline="")
-    except FileNotFoundError:
-        return events
-    pending = None
-    with f:
-        for row in csv.reader(f):
-            if len(row) < 5:
-                continue
-            if row[3] == "Start":
-                pending = datetime.strptime(row[4], _STORM_TIME).replace(tzinfo=UTC)
-            elif row[3] == "Stop" and pending is not None:
-                events.append((pending, datetime.strptime(row[4], _STORM_TIME).replace(tzinfo=UTC)))
-                pending = None
-    return events
-
-
 def fetch_current_spill() -> datetime | None:
     """Start time of the current spill, or None if the overflow is not spilling."""
     data = get_json(cfg.ARCGIS_URL, objectIds=cfg.ARCGIS_OBJECT_ID,

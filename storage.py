@@ -2,13 +2,17 @@
 from __future__ import annotations
 
 import csv
-from datetime import date, datetime
+import json
+import os
+from datetime import date, datetime, timezone
+from pathlib import Path
 
 from model import Day, StatusRow
 
 PROXY_FIELDS = ("drains", "urban", "storm", "rural_ec", "rural_ie", "visitor", "inact_ec", "inact_ie")
 PROXY_HEADER = ["Date", "Drains", "Urban", "Storm", "Rural EC", "Rural IE",
                 "Recreation", "EC Active", "IE Active"]
+UTC = timezone.utc
 STATUS_HEADER = ["Date", "EC 95th", "EC 90th", "EC Status", "IE 95th", "IE 90th",
                  "IE Status", "Overall Status", "Storm Status"]
 
@@ -73,6 +77,50 @@ def write_status(path, days: list[Day], rows: list[StatusRow | None]) -> None:
                             int(round(r.ie95, 0)), int(round(r.ie90, 0)), r.ie, r.overall, r.storm])
 
 
-def write_message(path, text: str) -> None:
-    with open(path, "w", encoding="utf-8") as f:
+def atomic_write(path, text: str) -> None:
+    """Write via a temp file so a reader never sees a half-written file."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    with open(tmp, "w", encoding="utf-8", newline="") as f:
         f.write(text)
+    os.replace(tmp, path)
+
+
+def write_message(path, text: str) -> None:
+    atomic_write(path, text)
+
+
+def write_summary(path, summary: dict) -> None:
+    atomic_write(path, json.dumps(summary, indent=2))
+
+
+def read_summary(path) -> dict:
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (FileNotFoundError, ValueError):
+        return {}
+
+
+_STORM_TIME = "%Y-%m-%dT%H:%M:%S.%fZ"
+
+
+def read_overflow_events(path) -> list[tuple[datetime, datetime]]:
+    """Start/Stop rows -> [(start, stop)] as UTC-aware datetimes. Unpaired rows are ignored."""
+    events: list[tuple[datetime, datetime]] = []
+    try:
+        f = open(path, newline="")
+    except FileNotFoundError:
+        return events
+    pending = None
+    with f:
+        for row in csv.reader(f):
+            if len(row) < 5:
+                continue
+            if row[3] == "Start":
+                pending = datetime.strptime(row[4], _STORM_TIME).replace(tzinfo=UTC)
+            elif row[3] == "Stop" and pending is not None:
+                events.append((pending, datetime.strptime(row[4], _STORM_TIME).replace(tzinfo=UTC)))
+                pending = None
+    return events
