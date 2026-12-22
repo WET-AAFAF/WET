@@ -18,18 +18,18 @@
   ],
   "status_key": {
     "EXCELLENT": "A result of EXCELLENT suggests that Waterhead is safe to swim on the day modelled.",
-    "GOOD": "A result of GOOD suggests that Waterhead is generally safe to swim on the day modelled.",
-    "SUFFICIENT": "A result of SUFFICIENT suggests that Waterhead is possibly safe on the day modelled for water users with limited immersion, but unsafe for children, the elderly, or those with compromised health.",
+    "GOOD": "A result of GOOD suggests that Waterhead is generally safe to swim on the day modelled, but could be unsafe for children, the elderly, or those with compromised health.",
+    "SUFFICIENT": "A result of SUFFICIENT suggests that Waterhead is possibly safe on the day modelled for water users with limited immersion.",
     "POOR": "A result of POOR suggests that Waterhead is unsafe for all water-users on the day modelled.",
-    "SPILLING": "DRAFT: SPILLING means the United Utilities storm overflow at Waterhead is discharging, or is expected to discharge, on that day. Avoid contact with the water.",
-    "UNAVAILABLE": "DRAFT: UNAVAILABLE means the model has not updated recently, so no estimate is shown. Please check the noticeboards at Waterhead."
+    "SPILLING": "SPILLING means the United Utilities storm overflow at Waterhead is discharging, or is expected to discharge, on that day. Avoid contact with the water.",
+    "UNAVAILABLE": "UNAVAILABLE means the model has not updated recently, so no estimate is shown."
   },
   "forecast_intro": "By feeding in forecast weather data for today and the next three days, a prediction of the upcoming likely bathing water quality can be made, as shown below.",
   "forecast_caption": "Predicted water quality based on forecast environmental data",
   "graphs_intro": "The graphs below show the model results since {start}, based on the 2026 WET Project testing. Results are updated daily based on that rolling 8-day calculation.",
   "history_intro": "The table below summarises the last 30 days of results from the model.",
   "history_caption": "Estimated water quality based on environmental data and occasional tests",
-  "disclaimer": "DRAFT: These are modelled estimates, not laboratory results. Conditions can change quickly, particularly after heavy rain. If in doubt, stay out of the water.",
+  "disclaimer": "These are modelled estimates, not laboratory results. Conditions can change quickly, particularly after heavy rain. If in doubt, stay out of the water.",
   "end": [
     "To contact the WET project please email: <a href=\"mailto:WET@aafaf.uk\">WET@aafaf.uk</a>",
     "With grateful thanks to our funders - Lakes Parish Council and the Penny Conservation Charity"
@@ -60,7 +60,7 @@
   },
   "recent_summary": {
     "title": "Last {n} days",
-    "subtitle": "Modelled water quality, most recent first",
+    "subtitle": "Estimated water quality, most recent first",
     "none": "No modelled results are currently available.",
     "late_note": "The most recent modelled day is {date}."
   },
