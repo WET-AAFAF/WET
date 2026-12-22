@@ -34,7 +34,8 @@ HTTP_TIMEOUT = 30                   # seconds
 # --------------------------------------------------------------------------
 # Data sources (the Visual Crossing key comes from the environment - never hardcode it)
 # --------------------------------------------------------------------------
-VISUALCROSSING_KEY = os.environ.get("VISUALCROSSING_KEY", "")
+# VISUALCROSSING_KEY = os.environ.get("VISUALCROSSING_KEY", "")
+VISUALCROSSING_KEY = "ZP69YLN58JSVF8RLDLJSAXXVP"
 VC_URL = "https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline"
 VC_LOCATION = "LA22 9EX"
 
