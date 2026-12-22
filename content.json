@@ -17,11 +17,11 @@
     "The UK system for bathing water quality is based on average results over four years, so whilst it gives an indication of whether the spot is normally in a suitable condition for bathing, it does not provide easily-accessible information on the current situation. The WET Project has modified this methodology using a rolling window of 8 days of modelled output to generate a contemporaneous quality estimate."
   ],
   "status_key": {
-    "EXCELLENT": "A result of EXCELLENT suggests that Waterhead is safe to swim on the day modelled.",
-    "GOOD": "A result of GOOD suggests that Waterhead is generally safe to swim on the day modelled, but could be unsafe for children, the elderly, or those with compromised health.",
+    "EXCELLENT": "A result of EXCELLENT suggests that Waterhead is likely to be safe for swimming on the day modelled.",
+    "GOOD": "A result of GOOD suggests that Waterhead is generally safe to swim on the day modelled, but caution is advised for children, the elderly, or those with compromised health.",
     "SUFFICIENT": "A result of SUFFICIENT suggests that Waterhead is possibly safe on the day modelled for water users with limited immersion.",
     "POOR": "A result of POOR suggests that Waterhead is unsafe for all water-users on the day modelled.",
-    "SPILLING": "SPILLING means the United Utilities storm overflow at Waterhead is discharging, or is expected to discharge, on that day. Avoid contact with the water.",
+    "SPILLING": "SPILLING means the United Utilities storm overflow at Waterhead is discharging, or is expected to discharge, on that day, releasing raw sewage into the River Rothay. Whilst this may not directly affect Waterhead, it is a risk for water users venturing further out into the lake.",
     "UNAVAILABLE": "UNAVAILABLE means the model has not updated recently, so no estimate is shown."
   },
   "forecast_intro": "By feeding in forecast weather data for today and the next three days, a prediction of the upcoming likely bathing water quality can be made, as shown below.",
