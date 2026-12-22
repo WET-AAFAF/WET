@@ -38,23 +38,25 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add message.txt
           git add ecoli.csv
-          git add ecoli_test.csv
-          git add ecoli_95th.png
-          git add ecoli_90th.png
+          git add ecoli_future.csv
+          git add report/ecoli_95th.png
+          git add report/ecoli_90th.png
           git add ie.csv
-          git add ie_test.csv
-          git add ie_95th.png
-          git add ie_90th.png
+          git add ie_future.csv
+          git add report/ie_95th.png
+          git add report/ie_90th.png
           git add proxies.csv
           git add proxies_error.csv
           git add proxies_future.csv
           git add status.csv
           git add status_future.csv
-          git add status_report.html
-          git add status_report_1.html
-          git add status_report_2.html
-          git add status_report_3.html
-          git add status_report_4.html
+          git add report/status_report.html
+          git add report/forecast_detail.html
+          git add report/forecast_table.html
+          git add report/headline.html.html
+          git add report/history_table.html
+          git add report/recent_summary.html
+          git add report/spill_status.html
           if ! git diff --staged --quiet; then
             git commit -m "Daily update of generated files"
             git push
