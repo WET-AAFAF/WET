@@ -166,14 +166,13 @@ def render_history(content, observed: list[Row]) -> str:
     return table(content["history_caption"], content["table_headers"], rows)
 
 
-def render_forecast(content, forecast: list[Row], detail: bool) -> str:
-    if not forecast:
-        return f'<p style="{PARA}">Forecast not currently available.</p>'
-    if detail:
+def render_forecast(content, forecast: list[Row], detail: bool, today: date | None = None) -> str:
+    if detail:   # the full table, with E. coli and Enterococcus columns
+        if not forecast:
+            return f'<p style="{PARA}">Forecast not currently available.</p>'
         rows = [[fmt_day(r.date), r.overall, r.ec, r.ie] for r in forecast]
         return table(content["forecast_caption"], content["table_headers"], rows)
-    rows = [[fmt_day(r.date), r.overall] for r in forecast]
-    return table("", content["forecast_headers"], rows)
+    return render_forecast_box(content, forecast, today or date.today())
 
 
 def render_status_key(content) -> str:
@@ -237,6 +236,13 @@ def chip(status: str, big: bool = False) -> str:
             f'{size}background-color:{bg};color:{fg};">{esc(status)}</span>')
 
 
+def day_row(label: str, status: str) -> str:
+    """One line of a card: the day on the left, its status chip on the right."""
+    return ('<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;'
+            'padding:6px 0;border-top:1px solid #dddddd;">'
+            f'<span>{esc(label)}</span>{chip(status)}</div>')
+
+
 def render_recent_summary(content, observed: list[Row], today: date, n: int) -> str:
     """The last n modelled days, starting from yesterday and working backwards."""
     c = content["recent_summary"]
@@ -249,14 +255,26 @@ def render_recent_summary(content, observed: list[Row], today: date, n: int) -> 
     else:
         if rows[0].date != today - timedelta(1):
             out.append(banner(c["late_note"].format(date=fmt_day(rows[0].date))))
-        for r in rows:
-            out.append('<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;'
-                       'padding:6px 0;border-top:1px solid #dddddd;">'
-                       f'<span>{esc(fmt_day(r.date))}</span>{chip(r.overall)}</div>')
+        out += [day_row(fmt_day(r.date), r.overall) for r in rows]
         counts = [f"{sum(r.overall == s for r in rows)} {s}" for s in STATUS_ORDER
                   if any(r.overall == s for r in rows)]
         out.append('<p style="margin:10px 0 0 0;font-size:13px;color:#555555;">'
                    + " &middot; ".join(esc(x) for x in counts) + '</p>')
+    out.append('</div>')
+    return "\n".join(out)
+
+
+def render_forecast_box(content, forecast: list[Row], today: date) -> str:
+    """Today and the next days, soonest first, in the same card style as the recent summary."""
+    c = content["forecast_box"]
+    out = [f'<div style="{CARD}">',
+           f'<p style="margin:0 0 2px 0;font-size:18px;font-weight:bold;">{esc(c["title"])}</p>',
+           f'<p style="margin:0 0 10px 0;font-size:13px;color:#555555;">{esc(c["subtitle"])}</p>']
+    if not forecast:
+        out.append(banner(c["none"]))
+    else:
+        out += [day_row(fmt_day(r.date) + (f' ({c["today"]})' if r.date == today else ""), r.overall)
+                for r in forecast]
     out.append('</div>')
     return "\n".join(out)
 
@@ -455,7 +473,7 @@ def build(today: date, full_page: bool = False, charts: bool = True,
                                 now, history_known=cfg.STORM_CSV.exists())
     graph_start = observed[-cfg.GRAPH_DAYS:][0].date if observed else cfg.REPORTING_START
 
-    page = render_page(content, headline, render_forecast(content, forecast, detail=False),
+    page = render_page(content, headline, render_forecast(content, forecast, False, today),
                        spill, graphs, history, graph_start)
     if full_page:
         page = wrap_document(page, "WET - Waterhead water quality")
@@ -467,8 +485,8 @@ def build(today: date, full_page: bool = False, charts: bool = True,
         "status_report.html": page,
         "headline.html": headline,
         "history_table.html": f'<div style="font-family:Arial,sans-serif;max-width:900px;margin:0 auto;">{history}</div>',
-        "forecast_table.html": f'<div style="font-family:Arial,sans-serif;max-width:900px;margin:0 auto;">'
-                               f'{render_forecast(content, forecast, detail=False)}</div>',
+        "forecast_table.html": standalone(render_forecast(content, forecast, False, today),
+                                          "WET - water quality forecast"),
         "forecast_detail.html": f'<div style="font-family:Arial,sans-serif;max-width:900px;margin:0 auto;">'
                                 f'{render_forecast(content, forecast, detail=True)}</div>',
     }

@@ -40,10 +40,6 @@
     "e.Coli Status",
     "Enterococcus Status"
   ],
-  "forecast_headers": [
-    "Date",
-    "Predicted Water Quality"
-  ],
   "charts": {
     "ecoli_95th": {
       "title": "E. coli: 95th percentile (8-day rolling model)",
@@ -83,5 +79,11 @@
     "no_spills": "No spills are recorded in the data available.",
     "no_history": "The spill history is not currently available.",
     "unknown": "The current overflow status could not be read recently, so it is not shown."
+  },
+  "forecast_box": {
+    "title": "Water quality forecast",
+    "subtitle": "Predicted from forecast weather, soonest first",
+    "today": "today",
+    "none": "The forecast is not currently available."
   }
 }
