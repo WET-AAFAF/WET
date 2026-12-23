@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 from collections import defaultdict
+from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 from urllib.parse import quote
 
@@ -126,14 +127,45 @@ def fetch_hourly_peak(start: date, end: date, trigger: float) -> dict[date, floa
 # --------------------------------------------------------------------------
 # United Utilities storm overflow
 # --------------------------------------------------------------------------
-def fetch_current_spill() -> datetime | None:
-    """Start time of the current spill, or None if the overflow is not spilling."""
-    data = get_json(cfg.ARCGIS_URL, objectIds=cfg.ARCGIS_OBJECT_ID,
-                    outFields="Current_State,StatusStart", returnGeometry="false", f="json")
+@dataclass(frozen=True)
+class SpillState:
+    state: str                          # Current_State, e.g. "Spill"
+    status_start: datetime | None       # when the current state began
+    latest_start: datetime | None       # the overflow's latest recorded event...
+    latest_end: datetime | None         # ...(any of these can be null in the feed)
+
+
+_EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
+
+
+def _from_ms(value) -> datetime | None:
+    """Epoch milliseconds -> UTC datetime; None for null or nonsense. Exact (no float rounding)."""
+    try:
+        ms = int(value)
+        return _EPOCH + timedelta(milliseconds=ms) if ms > 0 else None
+    except (TypeError, ValueError, OverflowError):
+        return None
+
+
+def fetch_spill_state() -> SpillState:
+    data = get_json(cfg.ARCGIS_URL, objectIds=cfg.ARCGIS_OBJECT_ID, returnGeometry="false", f="json",
+                    outFields="Current_State,StatusStart,LatestEventStart,LatestEventEnd")
+    if isinstance(data, dict) and "error" in data:   # ArcGIS reports errors with HTTP 200
+        raise SourceError(f"storm overflow service error: {data['error']}")
     try:
         attrs = data["features"][0]["attributes"]
-        if attrs["Current_State"] != "Spill":
-            return None
-        return datetime.fromtimestamp(int(attrs["StatusStart"]) / 1000, tz=UTC)
-    except (KeyError, IndexError, TypeError, ValueError) as exc:
+        state = str(attrs["Current_State"])
+    except (KeyError, IndexError, TypeError) as exc:
         raise SourceError("unexpected storm overflow response") from exc
+    return SpillState(state, _from_ms(attrs.get("StatusStart")),
+                      _from_ms(attrs.get("LatestEventStart")), _from_ms(attrs.get("LatestEventEnd")))
+
+
+def fetch_current_spill() -> datetime | None:
+    """Start time of the current spill, or None if the overflow is not spilling."""
+    spill = fetch_spill_state()
+    if spill.state != "Spill":
+        return None
+    if spill.status_start is None:   # fail safe: never report "not spilling" for a spill
+        raise SourceError("the overflow is spilling but no start time was reported")
+    return spill.status_start
