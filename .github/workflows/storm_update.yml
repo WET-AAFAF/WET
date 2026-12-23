@@ -35,7 +35,6 @@ jobs:
           git add report/spill_status.html
           if ! git diff --staged --quiet; then
             git commit -m "Update following changed overflow status"
-            git pull --rebase
             git push
           else
             echo "No change to commit"
