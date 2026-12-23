@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 # --------------------------------------------------------------------------
@@ -34,8 +34,7 @@ HTTP_TIMEOUT = 30                   # seconds
 # --------------------------------------------------------------------------
 # Data sources (the Visual Crossing key comes from the environment - never hardcode it)
 # --------------------------------------------------------------------------
-# VISUALCROSSING_KEY = os.environ.get("VISUALCROSSING_KEY", "")
-VISUALCROSSING_KEY = "ZP69YLN58JSVF8RLDLJSAXXVP"
+VISUALCROSSING_KEY = os.environ.get("VISUALCROSSING_KEY", "")
 VC_URL = "https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline"
 VC_LOCATION = "LA22 9EX"
 
@@ -48,6 +47,14 @@ MEASURE_ROTHAY_LEVEL = "c94e98db-7594-4a48-9c24-d1e8a8d54bbf-level-i-900-m-quali
 ARCGIS_URL = ("https://services5.arcgis.com/5eoLvR0f8HKb7HWP/arcgis/rest/services/"
               "UU_Storm_Overflow_Status/FeatureServer/0/query")
 ARCGIS_OBJECT_ID = 514
+
+# Spill log (ambleside_storm.csv), maintained by stormlog.py
+STORM_SITE_ID = "UU-UUP00114"
+STORM_SITE_NAME = "Ambleside WWTW"
+STORM_RECEIVING_WATER = "River Rothay"
+# Spills that overlap, or are separated by less than this, are one event. This also heals
+# duplicate records of the same spill (e.g. start times a few seconds apart).
+STORM_MERGE_GAP = timedelta(minutes=10)
 
 # --------------------------------------------------------------------------
 # Rain, manure and dry days
