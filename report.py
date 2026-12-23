@@ -15,6 +15,7 @@ Output files (inline styles throughout, so they survive being pasted into WordPr
     forecast_detail.html  next days, with E.coli/IE (was status_report_4.html)
     recent_summary.html   last n modelled days, yesterday first (n = RECENT_SUMMARY_DAYS)
     spill_status.html     spilling now (and since when) or when the last spill was and how long it lasted
+                          (also rewritten by stormlog.py on every run, so its 'last checked' time is current)
     ecoli_95th.png ie_95th.png ecoli_90th.png ie_90th.png
 """
 from __future__ import annotations
@@ -27,14 +28,8 @@ import os
 from datetime import date, datetime, timedelta, timezone
 from typing import NamedTuple
 
-import matplotlib
-
-matplotlib.use("Agg")  # no display needed (cron)
-import matplotlib.pyplot as plt  # noqa: E402
-from matplotlib.ticker import NullFormatter, ScalarFormatter  # noqa: E402
-
-import config as cfg  # noqa: E402
-import storage  # noqa: E402
+import config as cfg
+import storage
 
 log = logging.getLogger("bathing.report")
 UTC = timezone.utc
@@ -304,12 +299,6 @@ def fmt_duration(td: timedelta) -> str:
     return " ".join(parts[:2])
 
 
-def fmt_ago(end: datetime, now: datetime) -> str:
-    tz = local_tz()
-    days = (now.astimezone(tz).date() - end.astimezone(tz).date()).days
-    return "earlier today" if days <= 0 else "yesterday" if days == 1 else f"{days} days ago"
-
-
 class SpillInfo(NamedTuple):
     state: str                                   # "spilling" | "clear" | "unknown"
     start: datetime | None                       # start of the current spill, if known
@@ -324,6 +313,16 @@ def summary_is_fresh(summary: dict) -> bool:
         return False
 
 
+def spill_info_from(spilling: bool, start: datetime | None,
+                    events: list[tuple[datetime, datetime]]) -> SpillInfo:
+    """What the spill box shows for a known state. While spilling, 'previous' is the latest
+    event that ended before this spill began (the in-progress event is not 'previous')."""
+    if spilling:
+        before = [e for e in events if start is None or e[1] < start]
+        return SpillInfo("spilling", start, max(before, key=lambda e: e[1]) if before else None)
+    return SpillInfo("clear", None, max(events, key=lambda e: e[1]) if events else None)
+
+
 def spill_info(summary: dict, events: list[tuple[datetime, datetime]]) -> SpillInfo:
     """Never claims 'not spilling' unless the overflow status was actually read recently."""
     start = None
@@ -332,27 +331,26 @@ def spill_info(summary: dict, events: list[tuple[datetime, datetime]]) -> SpillI
             start = datetime.fromisoformat(summary["spill_start"])
         except ValueError:
             pass
+    if summary_is_fresh(summary) and summary.get("spill_status_ok", False):
+        return spill_info_from(bool(summary.get("spilling_now")), start, events)
     completed = sorted((e for e in events if e[0] != start), key=lambda e: e[1])
-    last = completed[-1] if completed else None
-    if not (summary_is_fresh(summary) and summary.get("spill_status_ok", False)):
-        return SpillInfo("unknown", None, last)
-    if summary.get("spilling_now"):
-        return SpillInfo("spilling", start, last)
-    return SpillInfo("clear", None, last)
+    return SpillInfo("unknown", None, completed[-1] if completed else None)
 
 
-def render_spill_status(content, info: SpillInfo, now: datetime, history_known: bool) -> str:
+def render_spill_status(content, info: SpillInfo, history_known: bool,
+                        checked: datetime | None = None) -> str:
+    """Absolute times only (no '3 hours ago'), so the text stays correct until the status
+    changes. `checked` is when the overflow status was last read; it is shown only when a
+    status was actually read (never on STATUS UNAVAILABLE)."""
     c = content["spill"]
 
     def describe(template: str) -> str:
         s, e = info.last
-        return c[template].format(start=fmt_dt(s), end=fmt_dt(e), duration=fmt_duration(e - s),
-                                  ago=fmt_ago(e, now))
+        return c[template].format(start=fmt_dt(s), end=fmt_dt(e), duration=fmt_duration(e - s))
 
     if info.state == "spilling":
         label, (bg, fg) = c["headline_spilling"], STATUS_STYLES["SPILLING"]
-        lines = [c["spilling_since"].format(subject=c["subject"], start=fmt_dt(info.start),
-                                            elapsed=fmt_duration(now - info.start))
+        lines = [c["spilling_since"].format(subject=c["subject"], start=fmt_dt(info.start))
                  if info.start else c["spilling_no_start"].format(subject=c["subject"])]
         if info.last:
             lines.append(describe("previous_spill"))
@@ -372,6 +370,9 @@ def render_spill_status(content, info: SpillInfo, now: datetime, history_known: 
         f'border-radius:6px;font-size:22px;font-weight:bold;background-color:{bg};color:{fg};'
         f'border:1px solid #333333;">{esc(label)}</span></p>',
         *[f'<p style="margin:0 0 8px 0;">{esc(line)}</p>' for line in lines],
+        *([f'<p style="margin:12px 0 0 0;font-size:13px;color:#555555;">'
+           f'{esc(c["checked"].format(when=fmt_dt(checked)))}</p>']
+          if checked and info.state != "unknown" else []),
         '</div>',
     ])
 
@@ -382,6 +383,11 @@ def render_spill_status(content, info: SpillInfo, now: datetime, history_known: 
 def draw_chart(path, title: str, obs: list[tuple[date, float]], fc: list[tuple[date, float]],
                thresholds: tuple[float, ...], kind: str) -> None:
     """kind 'p95': bands for Excellent / Good. kind 'p90': the Sufficient/Poor limit."""
+    import matplotlib                     # imported here, not at the top, so that importing this
+    matplotlib.use("Agg")                 # module (e.g. from stormlog.py) does not need matplotlib
+    import matplotlib.pyplot as plt
+    from matplotlib.ticker import NullFormatter, ScalarFormatter
+
     fig, ax = plt.subplots(figsize=(8, 4.5))
     top = max([v for _, v in obs + fc] + list(thresholds)) * 1.6
     bottom = 1.0 if cfg.LOG_SCALE else 0.0
@@ -469,8 +475,12 @@ def build(today: date, full_page: bool = False, charts: bool = True,
 
     now = datetime.now(UTC)
     box = render_recent_summary(content, observed, today, recent_days or cfg.RECENT_SUMMARY_DAYS)
+    try:   # when main.py last read the live overflow status
+        checked = datetime.fromisoformat(summary["generated_at"])
+    except (KeyError, ValueError, TypeError):
+        checked = None
     spill = render_spill_status(content, spill_info(summary, storage.read_overflow_events(cfg.STORM_CSV)),
-                                now, history_known=cfg.STORM_CSV.exists())
+                                history_known=cfg.STORM_CSV.exists(), checked=checked)
     graph_start = observed[-cfg.GRAPH_DAYS:][0].date if observed else cfg.REPORTING_START
 
     page = render_page(content, headline, render_forecast(content, forecast, False, today),

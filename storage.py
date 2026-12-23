@@ -2,11 +2,13 @@
 from __future__ import annotations
 
 import csv
+import io
 import json
 import os
 from datetime import date, datetime, timezone
 from pathlib import Path
 
+import config as cfg
 from model import Day, StatusRow
 
 PROXY_FIELDS = ("drains", "urban", "storm", "rural_ec", "rural_ie", "visitor", "inact_ec", "inact_ie")
@@ -104,23 +106,66 @@ def read_summary(path) -> dict:
 
 
 _STORM_TIME = "%Y-%m-%dT%H:%M:%S.%fZ"
+_STORM_DISPLAY = "%d/%m/%Y, %H:%M:%S"
 
 
-def read_overflow_events(path) -> list[tuple[datetime, datetime]]:
-    """Start/Stop rows -> [(start, stop)] as UTC-aware datetimes. Unpaired rows are ignored."""
+class LogFormatError(ValueError):
+    pass
+
+
+def read_overflow_events(path, strict: bool = False) -> list[tuple[datetime, datetime]]:
+    """Start/Stop rows -> [(start, stop)] as UTC-aware datetimes.
+
+    Lenient (default, for reporting): rows that don't fit are skipped.
+    Strict (for rewriting the log): anything unexpected raises LogFormatError, so a rewrite
+    can never silently drop rows it did not understand."""
     events: list[tuple[datetime, datetime]] = []
     try:
         f = open(path, newline="")
     except FileNotFoundError:
+        if strict:
+            raise LogFormatError(f"{path} not found")
         return events
+
+    def bad(line: int, why: str):
+        if strict:
+            raise LogFormatError(f"{path}, line {line}: {why}")
+
     pending = None
     with f:
-        for row in csv.reader(f):
-            if len(row) < 5:
+        for n, row in enumerate(csv.reader(f), 1):
+            if not any(cell.strip() for cell in row):
+                continue                                  # blank line
+            if len(row) < 5 or row[3] not in ("Start", "Stop"):
+                bad(n, f"unexpected row {row!r}")
+                continue
+            try:
+                when = datetime.strptime(row[4], _STORM_TIME).replace(tzinfo=UTC)
+            except ValueError:
+                bad(n, f"bad timestamp {row[4]!r}")
                 continue
             if row[3] == "Start":
-                pending = datetime.strptime(row[4], _STORM_TIME).replace(tzinfo=UTC)
-            elif row[3] == "Stop" and pending is not None:
-                events.append((pending, datetime.strptime(row[4], _STORM_TIME).replace(tzinfo=UTC)))
+                if pending is not None:
+                    bad(n, "Start with no Stop before it")
+                pending = when
+            elif pending is None:
+                bad(n, "Stop with no Start before it")
+            else:
+                events.append((pending, when))
                 pending = None
+        if pending is not None:
+            bad(n, "log ends with a Start and no Stop")
     return events
+
+
+def write_overflow_events(path, events: list[tuple[datetime, datetime]]) -> None:
+    """Atomic rewrite in the existing six-column layout (csv's default CRLF line endings,
+    as the previous script produced)."""
+    buffer = io.StringIO()
+    writer = csv.writer(buffer)
+    for start, stop in events:
+        for kind, when in (("Start", start), ("Stop", stop)):
+            writer.writerow([cfg.STORM_SITE_ID, cfg.STORM_SITE_NAME, cfg.STORM_RECEIVING_WATER, kind,
+                             when.astimezone(UTC).strftime(_STORM_TIME),
+                             when.astimezone(UTC).strftime(_STORM_DISPLAY)])
+    atomic_write(path, buffer.getvalue())

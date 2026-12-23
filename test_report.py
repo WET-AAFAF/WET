@@ -55,21 +55,24 @@ def test_spill_states():
     now = datetime(2026, 12, 21, 12, 0, tzinfo=UTC)
     # clear: shows the most recent completed spill and its duration
     info = report.spill_info(fresh(), ev)
-    html = report.render_spill_status(CONTENT, info, now, True)
-    assert info.state == "clear" and "NOT SPILLING" in html and "40 minutes" in html and "11 days ago" in html
+    html = report.render_spill_status(CONTENT, info, True)
+    assert info.state == "clear" and "NOT SPILLING" in html and "40 minutes" in html
+    assert "10 December 2026" in html and " ago" not in html          # absolute times only
     # spilling now: start time and elapsed
     start = datetime(2026, 12, 21, 9, 0, tzinfo=UTC)
     info = report.spill_info(fresh(spilling_now=True, spill_start=start.isoformat()), ev)
-    html = report.render_spill_status(CONTENT, info, now, True)
-    assert info.state == "spilling" and "SPILLING NOW" in html and "3 hours ago" in html
+    html = report.render_spill_status(CONTENT, info, True)
+    assert info.state == "spilling" and "SPILLING NOW" in html
+    assert "21 December 2026 at 09:00" in html and " ago" not in html
+    assert "10 December 2026" in html                                 # the previous spill is shown
     # unknown if the overflow status could not be read, or the summary is stale / missing
     for summary in (fresh(spill_status_ok=False), fresh(generated_at="2026-12-01T00:00:00+00:00"), {}):
         info = report.spill_info(summary, ev)
-        html = report.render_spill_status(CONTENT, info, now, True)
+        html = report.render_spill_status(CONTENT, info, True)
         assert info.state == "unknown" and "STATUS UNAVAILABLE" in html and "NOT SPILLING" not in html
     # no events at all
-    assert "No spills are recorded" in report.render_spill_status(CONTENT, report.spill_info(fresh(), []), now, True)
-    assert "not currently available" in report.render_spill_status(CONTENT, report.spill_info(fresh(), []), now, False)
+    assert "No spills are recorded" in report.render_spill_status(CONTENT, report.spill_info(fresh(), []), True)
+    assert "not currently available" in report.render_spill_status(CONTENT, report.spill_info(fresh(), []), False)
 
 
 def test_page_order_and_graph_window():
@@ -92,6 +95,32 @@ def test_page_order_and_graph_window():
         assert seen == [365] * 4 + [100] * 4, seen
     finally:
         report.draw_chart, cfg.GRAPH_DAYS, cfg.REPORT_DIR = original, old_days, old_dir
+
+
+def test_forecast_box_matches_recent_box_style():
+    today = TODAY
+    fc = [Row(today + timedelta(i), 50, 40, "EXCELLENT", 20, 15, "EXCELLENT", st)
+          for i, st in enumerate(("GOOD", "POOR", "SPILLING", "EXCELLENT"))]
+    box = report.render_forecast_box(CONTENT, fc, today)
+    recent = report.render_recent_summary(CONTENT, rows(7), today, 7)
+    assert box.startswith(f'<div style="{report.CARD}">') and recent.startswith(f'<div style="{report.CARD}">')
+    assert box.count("border-top:1px solid") == 4
+    assert box.index(report.fmt_day(today)) < box.index(report.fmt_day(today + timedelta(3)))   # soonest first
+    assert f"{report.fmt_day(today)} (today)" in box and "(today)" not in box.split("(today)", 1)[1]
+    assert 'role="alert"' in report.render_forecast_box(CONTENT, [], today)                    # empty: banner
+    assert report.render_forecast(CONTENT, fc, False, today) == box                              # status-only = box
+    assert "<table" in report.render_forecast(CONTENT, fc, True, today)                          # detail stays a table
+
+
+def test_checked_time_is_shown_only_when_a_status_was_read():
+    now = datetime(2026, 12, 21, 12, 0, tzinfo=UTC)
+    checked = datetime(2026, 12, 21, 11, 45, tzinfo=UTC)
+    for summary, expect in ((fresh(), True), (fresh(spilling_now=True, spill_start=checked.isoformat()), True),
+                            (fresh(spill_status_ok=False), False), ({}, False)):
+        info = report.spill_info(summary, [])
+        html = report.render_spill_status(CONTENT, info, True, checked=checked)
+        assert ("Last checked: Monday 21 December 2026 at 11:45" in html) == expect, info.state
+    assert "Last checked" not in report.render_spill_status(CONTENT, report.spill_info(fresh(), []), True)
 
 
 if __name__ == "__main__":

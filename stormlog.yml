@@ -1,0 +1,46 @@
+# Save as .github/workflows/stormlog.yml  (sample: check the paths, branch and action versions)
+name: stormlog
+
+on:
+  schedule:
+    - cron: "17 */3 * * *"      # every 3 hours; an off-the-hour minute avoids the busiest start times
+  workflow_dispatch:             # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: write               # only what is needed to commit the log
+
+concurrency:
+  group: storm-log              # never two runs at once...
+  cancel-in-progress: false     # ...and never cancel one half way through a write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install requests      # matplotlib is not needed here
+
+      # Exits non-zero on any problem, so the run turns red and GitHub emails you.
+      - name: Update the storm overflow log
+        run: python stormlog.py
+        working-directory: bathing      # change to the folder that holds stormlog.py and ambleside_storm.csv
+
+      - name: Commit the log if it changed
+        run: |
+          git config user.name "storm-log bot"
+          git config user.email "storm-log@users.noreply.github.com"
+          # the log, and the spill status page (rewritten every run: it shows when the status was last checked)
+          git add bathing/ambleside_storm.csv bathing/report/spill_status.html
+          if git diff --cached --quiet; then
+            echo "No change to commit"
+          else
+            git commit -m "Update storm overflow log"
+            git pull --rebase
+            git push
+          fi
