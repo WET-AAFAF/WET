@@ -113,9 +113,10 @@ with open(OUTPUT_FILE, 'w', encoding='utf-8') as f:
             print(results_df[['Included', 'Dropped', 'LOOCV_r', 'LOOCV_R2']].head(31).to_string(index=False))
 
             # Print full OLS summary for the winning subset
-            best_vars = results_df.iloc[0]['vars']
-            _, C_best = get_stage1_composites(df, y, best_vars)
-            print(f"\n--- Full OLS Summary for Best Subset: {', '.join(best_vars)} ---")
-            X_sm = sm.add_constant(pd.DataFrame(C_best, columns=best_vars))
-            print(sm.OLS(y, X_sm).fit().summary())
-            print("\n")
+            for i in range(0,10):
+                best_vars = results_df.iloc[i]['vars']
+                _, C_best = get_stage1_composites(df, y, best_vars)
+                print(f"\n--- Full OLS Summary for Best Subset: {', '.join(best_vars)} ---")
+                X_sm = sm.add_constant(pd.DataFrame(C_best, columns=best_vars))
+                print(sm.OLS(y, X_sm).fit().summary())
+                print("\n")
