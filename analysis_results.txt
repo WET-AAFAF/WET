@@ -1,0 +1,147 @@
+======================================================================
+ANALYSIS FOR: eC dF.csv
+======================================================================
+--- Stage 1 Normalized Day Weights (T0 to T4) ---
+Drains: [0.    0.646 0.    0.354 0.   ]
+Urban: [0. 0. 1. 0. 0.]
+Storm: [1. 0. 0. 0. 0.]
+Rural: [0.   0.   0.82 0.18 0.  ]
+Recreation: [0.2 0.2 0.2 0.2 0.2]
+
+--- All Variable Combinations (Ranked by Out-of-Sample R²) ---
+                               Included                          Dropped   LOOCV_r  LOOCV_R2
+                           Storm, Rural        Drains, Urban, Recreation  0.818195  0.627828
+               Storm, Rural, Recreation                    Drains, Urban  0.802765  0.614502
+       Drains, Storm, Rural, Recreation                            Urban  0.764689  0.569078
+                   Drains, Storm, Rural                Urban, Recreation  0.769743  0.568608
+                      Rural, Recreation             Drains, Urban, Storm  0.751575  0.561398
+                    Urban, Storm, Rural               Drains, Recreation  0.773834  0.559602
+                                  Rural Drains, Urban, Storm, Recreation  0.747190  0.553992
+        Urban, Storm, Rural, Recreation                           Drains  0.762039  0.552448
+               Urban, Rural, Recreation                    Drains, Storm  0.729833  0.529456
+              Drains, Rural, Recreation                     Urban, Storm  0.726386  0.524218
+                           Urban, Rural        Drains, Storm, Recreation  0.725092  0.522080
+                          Drains, Rural         Urban, Storm, Recreation  0.713793  0.506243
+       Drains, Urban, Rural, Recreation                            Storm  0.713757  0.505296
+Drains, Urban, Storm, Rural, Recreation                     None (All 5)  0.714775  0.494577
+            Drains, Urban, Storm, Rural                       Recreation  0.718298  0.494522
+                   Drains, Urban, Rural                Storm, Recreation  0.698600  0.483732
+                      Urban, Recreation             Drains, Storm, Rural  0.305205 -0.028385
+                           Urban, Storm        Drains, Rural, Recreation  0.239065 -0.038625
+                             Recreation      Drains, Urban, Storm, Rural  0.048966 -0.048185
+                                  Urban Drains, Storm, Rural, Recreation  0.270463 -0.049954
+               Urban, Storm, Recreation                    Drains, Rural  0.175970 -0.122756
+                                  Storm Drains, Urban, Rural, Recreation  0.031172 -0.150189
+                      Storm, Recreation             Drains, Urban, Rural -0.076900 -0.253332
+              Drains, Urban, Recreation                     Storm, Rural  0.182104 -0.308426
+                          Drains, Urban         Storm, Rural, Recreation  0.170140 -0.328271
+                   Drains, Urban, Storm                Rural, Recreation  0.101900 -0.328452
+                          Drains, Storm         Urban, Rural, Recreation  0.075068 -0.358213
+       Drains, Urban, Storm, Recreation                            Rural  0.073944 -0.364534
+                                 Drains  Urban, Storm, Rural, Recreation  0.123486 -0.365661
+                     Drains, Recreation              Urban, Storm, Rural  0.120081 -0.376585
+              Drains, Storm, Recreation                     Urban, Rural  0.058802 -0.379090
+
+--- Full OLS Summary for Best Subset: Storm, Rural ---
+                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:                      y   R-squared:                       0.819
+Model:                            OLS   Adj. R-squared:                  0.805
+Method:                 Least Squares   F-statistic:                     58.64
+Date:                Thu, 24 Dec 2026   Prob (F-statistic):           2.31e-10
+Time:                        07:45:37   Log-Likelihood:                -149.29
+No. Observations:                  29   AIC:                             304.6
+Df Residuals:                      26   BIC:                             308.7
+Df Model:                           2                                         
+Covariance Type:            nonrobust                                         
+==============================================================================
+                 coef    std err          t      P>|t|      [0.025      0.975]
+------------------------------------------------------------------------------
+const          2.9563     10.224      0.289      0.775     -18.059      23.972
+Storm          0.1242      0.091      1.365      0.184      -0.063       0.311
+Rural          1.2413      0.154      8.065      0.000       0.925       1.558
+==============================================================================
+Omnibus:                        0.747   Durbin-Watson:                   2.072
+Prob(Omnibus):                  0.688   Jarque-Bera (JB):                0.094
+Skew:                           0.021   Prob(JB):                        0.954
+Kurtosis:                       3.276   Cond. No.                         157.
+==============================================================================
+
+Notes:
+[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
+
+
+======================================================================
+ANALYSIS FOR: IE dF.csv
+======================================================================
+--- Stage 1 Normalized Day Weights (T0 to T4) ---
+Drains: [0.    0.646 0.    0.354 0.   ]
+Urban: [0. 0. 1. 0. 0.]
+Storm: [1. 0. 0. 0. 0.]
+Rural: [0.194 0.    0.554 0.252 0.   ]
+Recreation: [0. 0. 1. 0. 0.]
+
+--- All Variable Combinations (Ranked by Out-of-Sample R²) ---
+                               Included                          Dropped   LOOCV_r  LOOCV_R2
+                    Urban, Storm, Rural               Drains, Recreation  0.522955  0.265860
+        Urban, Storm, Rural, Recreation                           Drains  0.516914  0.257919
+                           Urban, Rural        Drains, Storm, Recreation  0.541521  0.244399
+               Urban, Rural, Recreation                    Drains, Storm  0.551670  0.227361
+                   Drains, Storm, Rural                Urban, Recreation  0.480150  0.220717
+                                  Rural Drains, Urban, Storm, Recreation  0.511475  0.214376
+Drains, Urban, Storm, Rural, Recreation                     None (All 5)  0.474494  0.210204
+            Drains, Urban, Storm, Rural                       Recreation  0.465641  0.203740
+                           Storm, Rural        Drains, Urban, Recreation  0.465519  0.197554
+                      Rural, Recreation             Drains, Urban, Storm  0.499266  0.179700
+                   Drains, Urban, Rural                Storm, Recreation  0.501228  0.170413
+       Drains, Storm, Rural, Recreation                            Urban  0.430472  0.164185
+       Drains, Urban, Rural, Recreation                            Storm  0.516401  0.160147
+                          Drains, Rural         Urban, Storm, Recreation  0.491074  0.138983
+               Storm, Rural, Recreation                    Drains, Urban  0.410405  0.130532
+              Drains, Rural, Recreation                     Urban, Storm  0.479360  0.108086
+                      Urban, Recreation             Drains, Storm, Rural  0.305451 -0.031152
+                                  Urban Drains, Storm, Rural, Recreation  0.289851 -0.034892
+                           Urban, Storm        Drains, Rural, Recreation  0.214054 -0.076460
+               Urban, Storm, Recreation                    Drains, Rural  0.207177 -0.090346
+                             Recreation      Drains, Urban, Storm, Rural -0.651830 -0.111055
+                                  Storm Drains, Urban, Rural, Recreation  0.030258 -0.150453
+                      Storm, Recreation             Drains, Urban, Rural -0.019686 -0.203169
+              Drains, Urban, Recreation                     Storm, Rural  0.213669 -0.267552
+                          Drains, Urban         Storm, Rural, Recreation  0.190958 -0.298541
+                   Drains, Urban, Storm                Rural, Recreation  0.104346 -0.322310
+       Drains, Urban, Storm, Recreation                            Rural  0.098640 -0.339112
+                          Drains, Storm         Urban, Rural, Recreation  0.073875 -0.359485
+                                 Drains  Urban, Storm, Rural, Recreation  0.122767 -0.366566
+              Drains, Storm, Recreation                     Urban, Rural  0.055116 -0.389818
+                     Drains, Recreation              Urban, Storm, Rural  0.107847 -0.392547
+
+--- Full OLS Summary for Best Subset: Urban, Storm, Rural ---
+                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:                      y   R-squared:                       0.794
+Model:                            OLS   Adj. R-squared:                  0.769
+Method:                 Least Squares   F-statistic:                     32.13
+Date:                Thu, 24 Dec 2026   Prob (F-statistic):           9.76e-09
+Time:                        07:45:39   Log-Likelihood:                -151.12
+No. Observations:                  29   AIC:                             310.2
+Df Residuals:                      25   BIC:                             315.7
+Df Model:                           3                                         
+Covariance Type:            nonrobust                                         
+==============================================================================
+                 coef    std err          t      P>|t|      [0.025      0.975]
+------------------------------------------------------------------------------
+const         -1.9681     13.092     -0.150      0.882     -28.932      24.996
+Urban          2.1562      0.961      2.243      0.034       0.177       4.136
+Storm          0.3575      0.089      4.025      0.000       0.175       0.540
+Rural          0.3290      0.060      5.493      0.000       0.206       0.452
+==============================================================================
+Omnibus:                        0.179   Durbin-Watson:                   2.139
+Prob(Omnibus):                  0.914   Jarque-Bera (JB):                0.358
+Skew:                          -0.140   Prob(JB):                        0.836
+Kurtosis:                       2.533   Cond. No.                         287.
+==============================================================================
+
+Notes:
+[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
+
+
