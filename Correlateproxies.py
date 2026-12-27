@@ -138,10 +138,16 @@ with open(OUTPUT_FILE, 'w', encoding='utf-8') as f:
                 y_pred_in = best_int + (C_best @ best_beta)
                 r2_in = 1.0 - np.sum((y - y_pred_in)**2) / np.sum((y - y.mean())**2)
             
-                print(f"\n--- Final Positive-Constrained Model: {', '.join(best_vars)} ---")
-                print(f"In-Sample R²: {r2_in:.4f} | Out-of-Sample LOOCV R²: {results_df.iloc[0]['LOOCV_R2']:.4f}")
+                print(f"\n--- Winning Positive-Constrained Equation: {', '.join(best_vars)} ---")
+                print(f"Out-of-Sample LOOCV r: {results_df.iloc[0]['LOOCV_r']:.4f} | LOOCV R²: {results_df.iloc[0]['LOOCV_R2']:.4f}")
                 print(f"Intercept (const): {best_int:.4f}")
                 for v, b in zip(best_vars, best_beta):
                     print(f"  {v}: +{b:.4f}")
+                
+                print(f"\n--- Full OLS Summary for Best Subset: {', '.join(best_vars)} ---")
+                X_sm = sm.add_constant(pd.DataFrame(C_best, columns=best_vars))
+                print(sm.OLS(y, X_sm).fit().summary())
                 print("\n")
+
+print(f"Done! Full results including the OLS table written to '{OUTPUT_FILE}'.")
 
