@@ -130,16 +130,18 @@ with open(OUTPUT_FILE, 'w', encoding='utf-8') as f:
             print(results_df[['Included', 'Dropped', 'Stage2_Coefs', 'LOOCV_r', 'LOOCV_R2']].to_string(index=False))
             
             # Print final non-negative equation for the winning subset
-            best_vars = results_df.iloc[0]['vars']
-            _, C_best = get_stage1_composites(df, y, best_vars)
-            best_int, best_beta = fit_stage2_positive(C_best, y)
+            for i in range (0,10):
+                best_vars = results_df.iloc[i]['vars']
+                _, C_best = get_stage1_composites(df, y, best_vars)
+                best_int, best_beta = fit_stage2_positive(C_best, y)
             
-            y_pred_in = best_int + (C_best @ best_beta)
-            r2_in = 1.0 - np.sum((y - y_pred_in)**2) / np.sum((y - y.mean())**2)
+                y_pred_in = best_int + (C_best @ best_beta)
+                r2_in = 1.0 - np.sum((y - y_pred_in)**2) / np.sum((y - y.mean())**2)
             
-            print(f"\n--- Final Positive-Constrained Model: {', '.join(best_vars)} ---")
-            print(f"In-Sample R²: {r2_in:.4f} | Out-of-Sample LOOCV R²: {results_df.iloc[0]['LOOCV_R2']:.4f}")
-            print(f"Intercept (const): {best_int:.4f}")
-            for v, b in zip(best_vars, best_beta):
-                print(f"  {v}: +{b:.4f}")
-            print("\n")
+                print(f"\n--- Final Positive-Constrained Model: {', '.join(best_vars)} ---")
+                print(f"In-Sample R²: {r2_in:.4f} | Out-of-Sample LOOCV R²: {results_df.iloc[0]['LOOCV_R2']:.4f}")
+                print(f"Intercept (const): {best_int:.4f}")
+                for v, b in zip(best_vars, best_beta):
+                    print(f"  {v}: +{b:.4f}")
+                print("\n")
+
