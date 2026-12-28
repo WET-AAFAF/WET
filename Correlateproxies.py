@@ -130,7 +130,7 @@ with open(OUTPUT_FILE, 'w', encoding='utf-8') as f:
             print(results_df[['Included', 'Dropped', 'Stage2_Coefs', 'LOOCV_r', 'LOOCV_R2']].to_string(index=False))
             
             # Print final non-negative equation for the winning subset
-            for i in range (0,10):
+            for i in range (0,11):
                 best_vars = results_df.iloc[i]['vars']
                 _, C_best = get_stage1_composites(df, y, best_vars)
                 best_int, best_beta = fit_stage2_positive(C_best, y)
