@@ -13,6 +13,7 @@ OUTPUT_FILE = 'analysis_results.txt'
 TARGET_COL = 'Y'
 VARIABLES = ['Drains', 'Urban', 'Storm', 'Rural', 'Recreation']
 LAGS = ['T0', 'T1', 'T2', 'T3', 'T4']
+ROWS_TO_DROP = {'IE dF.csv': (16,), 'eC dF.csv': ()}
 
 # ==========================================
 # 2. STAGE 1: FIT NON-NEGATIVE DAY WEIGHTS
@@ -96,8 +97,13 @@ with open(OUTPUT_FILE, 'w', encoding='utf-8') as f:
             if df.isna().any().any():
                 df = df.dropna().reset_index(drop=True)
                 
+            drop_tuple = ROWS_TO_DROP.get(file_name, ())
+            if drop_tuple:
+                print(f"Note: Excluding Row_Index {list(drop_tuple)} from {file_name}.\n")
+                df = df.drop(index=list(drop_tuple)).reset_index(drop=True)
+                
             y = df[TARGET_COL].values
-            
+                        
             all_weights, _ = get_stage1_composites(df, y, VARIABLES)
             print("--- Stage 1 Normalized Day Weights (T0 to T4) ---")
             for var, w in all_weights.items():
