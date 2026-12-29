@@ -1,57 +1,55 @@
 ===========================================================================
 ANALYSIS FOR: IE dF.csv
 ===========================================================================
+Note: Excluding Row_Index [16] from IE dF.csv.
+
 --- Stage 1 Normalized Day Weights (T0 to T4) ---
-Drains: [0. 0. 0. 1. 0.]
+Drains: [0.2 0.2 0.2 0.2 0.2]
 Urban: [1. 0. 0. 0. 0.]
 Storm: [0.2 0.2 0.2 0.2 0.2]
-Rural: [0.57  0.    0.    0.036 0.393]
+Rural: [0.522 0.    0.    0.281 0.198]
 Recreation: [1. 0. 0. 0. 0.]
 
 --- Valid Positive-Only Combinations (Ranked by Out-of-Sample Correlation r) ---
-                 Included                          Dropped              Stage2_Coefs   LOOCV_r  LOOCV_R2
-                    Rural Drains, Urban, Storm, Recreation                   [0.482]  0.504214 -0.177913
-             Urban, Rural        Drains, Storm, Recreation          [0.3617, 0.4588]  0.493049 -0.174132
-        Rural, Recreation             Drains, Urban, Storm          [0.4739, 5.4843]  0.484976 -0.213679
- Urban, Rural, Recreation                    Drains, Storm  [0.3461, 0.4581, 1.1518]  0.472501 -0.236199
-                    Urban Drains, Storm, Rural, Recreation                  [1.6731]  0.215423 -0.013585
-            Drains, Urban         Storm, Rural, Recreation          [0.3828, 1.6396]  0.187124 -0.049129
-        Urban, Recreation             Drains, Storm, Rural         [1.4479, 14.6813]  0.127733 -0.101708
-Drains, Urban, Recreation                     Storm, Rural [1.0656, 1.2978, 18.3767]  0.085790 -0.157182
-               Recreation      Drains, Urban, Storm, Rural                 [37.2416] -0.038642 -0.121449
-       Drains, Recreation              Urban, Storm, Rural         [2.8959, 40.9271] -0.094293 -0.229199
-                   Drains  Urban, Storm, Rural, Recreation                  [2.2352] -0.415577 -0.164120
+                Included                          Dropped            Stage2_Coefs  LOOCV_r  LOOCV_R2
+                   Rural Drains, Urban, Storm, Recreation                [0.5068] 0.337359 -0.043958
+            Urban, Rural        Drains, Storm, Recreation        [0.2829, 0.4874] 0.334570 -0.033201
+       Rural, Recreation             Drains, Urban, Storm        [0.4955, 4.8061] 0.311474 -0.100155
+Urban, Rural, Recreation                    Drains, Storm [0.2696, 0.486, 0.9622] 0.300171 -0.104941
+                   Urban Drains, Storm, Rural, Recreation                [1.4519] 0.218539  0.009852
+       Urban, Recreation             Drains, Storm, Rural       [0.9503, 29.1862] 0.166469 -0.052882
+              Recreation      Drains, Urban, Storm, Rural                [45.465] 0.128586 -0.051920
 
 
 ---------------------------------------------------------------------------
 RANK #1 POSITIVE SOLUTION: Rural
 ---------------------------------------------------------------------------
-Out-of-Sample LOOCV r: 0.5042 | LOOCV R²: -0.1779
-Intercept (const): 3.4237
-  Rural: +0.4820
+Out-of-Sample LOOCV r: 0.3374 | LOOCV R²: -0.0440
+Intercept (const): 3.3181
+  Rural: +0.5068
 
 Full OLS Summary (Rural):
                             OLS Regression Results                            
 ==============================================================================
-Dep. Variable:                      y   R-squared:                       0.623
-Model:                            OLS   Adj. R-squared:                  0.609
-Method:                 Least Squares   F-statistic:                     44.62
-Date:                Mon, 28 Dec 2026   Prob (F-statistic):           3.60e-07
-Time:                        17:46:20   Log-Likelihood:                -134.03
-No. Observations:                  29   AIC:                             272.1
-Df Residuals:                      27   BIC:                             274.8
+Dep. Variable:                      y   R-squared:                       0.582
+Model:                            OLS   Adj. R-squared:                  0.566
+Method:                 Least Squares   F-statistic:                     36.19
+Date:                Tue, 29 Dec 2026   Prob (F-statistic):           2.37e-06
+Time:                        07:27:06   Log-Likelihood:                -129.70
+No. Observations:                  28   AIC:                             263.4
+Df Residuals:                      26   BIC:                             266.1
 Df Model:                           1                                         
 Covariance Type:            nonrobust                                         
 ==============================================================================
                  coef    std err          t      P>|t|      [0.025      0.975]
 ------------------------------------------------------------------------------
-const          3.4237      6.433      0.532      0.599      -9.775      16.622
-Rural          0.4820      0.072      6.680      0.000       0.334       0.630
+const          3.3181      6.591      0.503      0.619     -10.231      16.867
+Rural          0.5068      0.084      6.016      0.000       0.334       0.680
 ==============================================================================
-Omnibus:                        2.028   Durbin-Watson:                   1.616
-Prob(Omnibus):                  0.363   Jarque-Bera (JB):                0.856
-Skew:                           0.087   Prob(JB):                        0.652
-Kurtosis:                       3.823   Cond. No.                         121.
+Omnibus:                        1.835   Durbin-Watson:                   1.517
+Prob(Omnibus):                  0.400   Jarque-Bera (JB):                0.692
+Skew:                           0.212   Prob(JB):                        0.708
+Kurtosis:                       3.644   Cond. No.                         106.
 ==============================================================================
 
 Notes:
@@ -61,34 +59,34 @@ Notes:
 ---------------------------------------------------------------------------
 RANK #2 POSITIVE SOLUTION: Urban, Rural
 ---------------------------------------------------------------------------
-Out-of-Sample LOOCV r: 0.4930 | LOOCV R²: -0.1741
-Intercept (const): 1.4967
-  Urban: +0.3617
-  Rural: +0.4588
+Out-of-Sample LOOCV r: 0.3346 | LOOCV R²: -0.0332
+Intercept (const): 1.8458
+  Urban: +0.2829
+  Rural: +0.4874
 
 Full OLS Summary (Urban, Rural):
                             OLS Regression Results                            
 ==============================================================================
-Dep. Variable:                      y   R-squared:                       0.629
-Model:                            OLS   Adj. R-squared:                  0.601
-Method:                 Least Squares   F-statistic:                     22.08
-Date:                Mon, 28 Dec 2026   Prob (F-statistic):           2.48e-06
-Time:                        17:46:20   Log-Likelihood:                -133.78
-No. Observations:                  29   AIC:                             273.6
-Df Residuals:                      26   BIC:                             277.7
+Dep. Variable:                      y   R-squared:                       0.586
+Model:                            OLS   Adj. R-squared:                  0.553
+Method:                 Least Squares   F-statistic:                     17.71
+Date:                Tue, 29 Dec 2026   Prob (F-statistic):           1.62e-05
+Time:                        07:27:06   Log-Likelihood:                -129.56
+No. Observations:                  28   AIC:                             265.1
+Df Residuals:                      25   BIC:                             269.1
 Df Model:                           2                                         
 Covariance Type:            nonrobust                                         
 ==============================================================================
                  coef    std err          t      P>|t|      [0.025      0.975]
 ------------------------------------------------------------------------------
-const          1.4967      7.103      0.211      0.835     -13.104      16.097
-Urban          0.3617      0.538      0.672      0.507      -0.744       1.468
-Rural          0.4588      0.081      5.686      0.000       0.293       0.625
+const          1.8458      7.280      0.254      0.802     -13.148      16.840
+Urban          0.2829      0.553      0.512      0.613      -0.856       1.422
+Rural          0.4874      0.093      5.213      0.000       0.295       0.680
 ==============================================================================
-Omnibus:                        2.011   Durbin-Watson:                   1.546
-Prob(Omnibus):                  0.366   Jarque-Bera (JB):                0.846
-Skew:                           0.034   Prob(JB):                        0.655
-Kurtosis:                       3.834   Cond. No.                         133.
+Omnibus:                        1.745   Durbin-Watson:                   1.458
+Prob(Omnibus):                  0.418   Jarque-Bera (JB):                0.625
+Skew:                           0.164   Prob(JB):                        0.732
+Kurtosis:                       3.654   Cond. No.                         116.
 ==============================================================================
 
 Notes:
@@ -98,34 +96,34 @@ Notes:
 ---------------------------------------------------------------------------
 RANK #3 POSITIVE SOLUTION: Rural, Recreation
 ---------------------------------------------------------------------------
-Out-of-Sample LOOCV r: 0.4850 | LOOCV R²: -0.2137
-Intercept (const): -4.6580
-  Rural: +0.4739
-  Recreation: +5.4843
+Out-of-Sample LOOCV r: 0.3115 | LOOCV R²: -0.1002
+Intercept (const): -3.6448
+  Rural: +0.4955
+  Recreation: +4.8061
 
 Full OLS Summary (Rural, Recreation):
                             OLS Regression Results                            
 ==============================================================================
-Dep. Variable:                      y   R-squared:                       0.625
-Model:                            OLS   Adj. R-squared:                  0.596
-Method:                 Least Squares   F-statistic:                     21.63
-Date:                Mon, 28 Dec 2026   Prob (F-statistic):           2.94e-06
-Time:                        17:46:20   Log-Likelihood:                -133.96
-No. Observations:                  29   AIC:                             273.9
-Df Residuals:                      26   BIC:                             278.0
+Dep. Variable:                      y   R-squared:                       0.583
+Model:                            OLS   Adj. R-squared:                  0.550
+Method:                 Least Squares   F-statistic:                     17.48
+Date:                Tue, 29 Dec 2026   Prob (F-statistic):           1.78e-05
+Time:                        07:27:06   Log-Likelihood:                -129.66
+No. Observations:                  28   AIC:                             265.3
+Df Residuals:                      25   BIC:                             269.3
 Df Model:                           2                                         
 Covariance Type:            nonrobust                                         
 ==============================================================================
                  coef    std err          t      P>|t|      [0.025      0.975]
 ------------------------------------------------------------------------------
-const         -4.6580     25.086     -0.186      0.854     -56.222      46.906
-Rural          0.4739      0.077      6.129      0.000       0.315       0.633
-Recreation     5.4843     16.434      0.334      0.741     -28.297      39.265
+const         -3.6448     26.696     -0.137      0.892     -58.627      51.337
+Rural          0.4955      0.096      5.188      0.000       0.299       0.692
+Recreation     4.8061     17.835      0.269      0.790     -31.926      41.538
 ==============================================================================
-Omnibus:                        2.757   Durbin-Watson:                   1.598
-Prob(Omnibus):                  0.252   Jarque-Bera (JB):                1.563
-Skew:                          -0.022   Prob(JB):                        0.458
-Kurtosis:                       4.136   Cond. No.                         551.
+Omnibus:                        2.265   Durbin-Watson:                   1.524
+Prob(Omnibus):                  0.322   Jarque-Bera (JB):                1.016
+Skew:                           0.151   Prob(JB):                        0.602
+Kurtosis:                       3.883   Cond. No.                         503.
 ==============================================================================
 
 Notes:
@@ -135,36 +133,36 @@ Notes:
 ---------------------------------------------------------------------------
 RANK #4 POSITIVE SOLUTION: Urban, Rural, Recreation
 ---------------------------------------------------------------------------
-Out-of-Sample LOOCV r: 0.4725 | LOOCV R²: -0.2362
-Intercept (const): -0.1171
-  Urban: +0.3461
-  Rural: +0.4581
-  Recreation: +1.1518
+Out-of-Sample LOOCV r: 0.3002 | LOOCV R²: -0.1049
+Intercept (const): 0.5209
+  Urban: +0.2696
+  Rural: +0.4860
+  Recreation: +0.9622
 
 Full OLS Summary (Urban, Rural, Recreation):
                             OLS Regression Results                            
 ==============================================================================
-Dep. Variable:                      y   R-squared:                       0.630
-Model:                            OLS   Adj. R-squared:                  0.585
-Method:                 Least Squares   F-statistic:                     14.16
-Date:                Mon, 28 Dec 2026   Prob (F-statistic):           1.35e-05
-Time:                        17:46:20   Log-Likelihood:                -133.77
-No. Observations:                  29   AIC:                             275.5
-Df Residuals:                      25   BIC:                             281.0
+Dep. Variable:                      y   R-squared:                       0.586
+Model:                            OLS   Adj. R-squared:                  0.535
+Method:                 Least Squares   F-statistic:                     11.34
+Date:                Tue, 29 Dec 2026   Prob (F-statistic):           7.96e-05
+Time:                        07:27:06   Log-Likelihood:                -129.56
+No. Observations:                  28   AIC:                             267.1
+Df Residuals:                      24   BIC:                             272.4
 Df Model:                           3                                         
 Covariance Type:            nonrobust                                         
 ==============================================================================
                  coef    std err          t      P>|t|      [0.025      0.975]
 ------------------------------------------------------------------------------
-const         -0.1171     26.616     -0.004      0.997     -54.934      54.700
-Urban          0.3461      0.602      0.574      0.571      -0.895       1.587
-Rural          0.4581      0.083      5.517      0.000       0.287       0.629
-Recreation     1.1518     18.279      0.063      0.950     -36.494      38.797
+const          0.5209     28.835      0.018      0.986     -58.992      60.034
+Urban          0.2696      0.630      0.428      0.672      -1.030       1.570
+Rural          0.4860      0.100      4.881      0.000       0.281       0.692
+Recreation     0.9622     20.235      0.048      0.962     -40.801      42.726
 ==============================================================================
-Omnibus:                        2.165   Durbin-Watson:                   1.546
-Prob(Omnibus):                  0.339   Jarque-Bera (JB):                0.978
-Skew:                           0.014   Prob(JB):                        0.613
-Kurtosis:                       3.899   Cond. No.                         589.
+Omnibus:                        1.836   Durbin-Watson:                   1.463
+Prob(Omnibus):                  0.399   Jarque-Bera (JB):                0.685
+Skew:                           0.154   Prob(JB):                        0.710
+Kurtosis:                       3.701   Cond. No.                         545.
 ==============================================================================
 
 Notes:
@@ -174,69 +172,32 @@ Notes:
 ---------------------------------------------------------------------------
 RANK #5 POSITIVE SOLUTION: Urban
 ---------------------------------------------------------------------------
-Out-of-Sample LOOCV r: 0.2154 | LOOCV R²: -0.0136
-Intercept (const): 17.1143
-  Urban: +1.6731
+Out-of-Sample LOOCV r: 0.2185 | LOOCV R²: 0.0099
+Intercept (const): 17.2037
+  Urban: +1.4519
 
 Full OLS Summary (Urban):
                             OLS Regression Results                            
 ==============================================================================
-Dep. Variable:                      y   R-squared:                       0.169
-Model:                            OLS   Adj. R-squared:                  0.138
-Method:                 Least Squares   F-statistic:                     5.482
-Date:                Mon, 28 Dec 2026   Prob (F-statistic):             0.0268
-Time:                        17:46:20   Log-Likelihood:                -145.49
-No. Observations:                  29   AIC:                             295.0
-Df Residuals:                      27   BIC:                             297.7
+Dep. Variable:                      y   R-squared:                       0.137
+Model:                            OLS   Adj. R-squared:                  0.103
+Method:                 Least Squares   F-statistic:                     4.110
+Date:                Tue, 29 Dec 2026   Prob (F-statistic):             0.0530
+Time:                        07:27:06   Log-Likelihood:                -139.86
+No. Observations:                  28   AIC:                             283.7
+Df Residuals:                      26   BIC:                             286.4
 Df Model:                           1                                         
 Covariance Type:            nonrobust                                         
 ==============================================================================
                  coef    std err          t      P>|t|      [0.025      0.975]
 ------------------------------------------------------------------------------
-const         17.1143      9.627      1.778      0.087      -2.640      36.868
-Urban          1.6731      0.715      2.341      0.027       0.207       3.139
+const         17.2037      9.431      1.824      0.080      -2.181      36.589
+Urban          1.4519      0.716      2.027      0.053      -0.020       2.924
 ==============================================================================
-Omnibus:                       17.799   Durbin-Watson:                   1.596
-Prob(Omnibus):                  0.000   Jarque-Bera (JB):               20.485
-Skew:                           1.667   Prob(JB):                     3.56e-05
-Kurtosis:                       5.416   Cond. No.                         18.5
-==============================================================================
-
-Notes:
-[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
-
-
----------------------------------------------------------------------------
-RANK #6 POSITIVE SOLUTION: Drains, Urban
----------------------------------------------------------------------------
-Out-of-Sample LOOCV r: 0.1871 | LOOCV R²: -0.0491
-Intercept (const): 16.8564
-  Drains: +0.3828
-  Urban: +1.6396
-
-Full OLS Summary (Drains, Urban):
-                            OLS Regression Results                            
-==============================================================================
-Dep. Variable:                      y   R-squared:                       0.169
-Model:                            OLS   Adj. R-squared:                  0.105
-Method:                 Least Squares   F-statistic:                     2.651
-Date:                Mon, 28 Dec 2026   Prob (F-statistic):             0.0896
-Time:                        17:46:20   Log-Likelihood:                -145.48
-No. Observations:                  29   AIC:                             297.0
-Df Residuals:                      26   BIC:                             301.1
-Df Model:                           2                                         
-Covariance Type:            nonrobust                                         
-==============================================================================
-                 coef    std err          t      P>|t|      [0.025      0.975]
-------------------------------------------------------------------------------
-const         16.8564      9.981      1.689      0.103      -3.660      37.373
-Drains         0.3828      2.753      0.139      0.890      -5.276       6.041
-Urban          1.6396      0.767      2.138      0.042       0.063       3.216
-==============================================================================
-Omnibus:                       18.201   Durbin-Watson:                   1.595
-Prob(Omnibus):                  0.000   Jarque-Bera (JB):               21.341
-Skew:                           1.685   Prob(JB):                     2.32e-05
-Kurtosis:                       5.511   Cond. No.                         19.0
+Omnibus:                       22.647   Durbin-Watson:                   1.700
+Prob(Omnibus):                  0.000   Jarque-Bera (JB):               31.824
+Skew:                           1.954   Prob(JB):                     1.23e-07
+Kurtosis:                       6.466   Cond. No.                         17.8
 ==============================================================================
 
 Notes:
@@ -244,75 +205,36 @@ Notes:
 
 
 ---------------------------------------------------------------------------
-RANK #7 POSITIVE SOLUTION: Urban, Recreation
+RANK #6 POSITIVE SOLUTION: Urban, Recreation
 ---------------------------------------------------------------------------
-Out-of-Sample LOOCV r: 0.1277 | LOOCV R²: -0.1017
-Intercept (const): -3.7615
-  Urban: +1.4479
-  Recreation: +14.6813
+Out-of-Sample LOOCV r: 0.1665 | LOOCV R²: -0.0529
+Intercept (const): -24.2754
+  Urban: +0.9503
+  Recreation: +29.1862
 
 Full OLS Summary (Urban, Recreation):
                             OLS Regression Results                            
 ==============================================================================
-Dep. Variable:                      y   R-squared:                       0.179
-Model:                            OLS   Adj. R-squared:                  0.115
-Method:                 Least Squares   F-statistic:                     2.825
-Date:                Mon, 28 Dec 2026   Prob (F-statistic):             0.0776
-Time:                        17:46:20   Log-Likelihood:                -145.32
-No. Observations:                  29   AIC:                             296.6
-Df Residuals:                      26   BIC:                             300.7
+Dep. Variable:                      y   R-squared:                       0.176
+Model:                            OLS   Adj. R-squared:                  0.110
+Method:                 Least Squares   F-statistic:                     2.662
+Date:                Tue, 29 Dec 2026   Prob (F-statistic):             0.0895
+Time:                        07:27:07   Log-Likelihood:                -139.21
+No. Observations:                  28   AIC:                             284.4
+Df Residuals:                      25   BIC:                             288.4
 Df Model:                           2                                         
 Covariance Type:            nonrobust                                         
 ==============================================================================
                  coef    std err          t      P>|t|      [0.025      0.975]
 ------------------------------------------------------------------------------
-const         -3.7615     38.852     -0.097      0.924     -83.622      76.099
-Urban          1.4479      0.830      1.745      0.093      -0.258       3.154
-Recreation    14.6813     26.448      0.555      0.584     -39.684      69.047
+const        -24.2754     39.259     -0.618      0.542    -105.130      56.579
+Urban          0.9503      0.850      1.119      0.274      -0.799       2.700
+Recreation    29.1862     26.821      1.088      0.287     -26.052      84.425
 ==============================================================================
-Omnibus:                       16.760   Durbin-Watson:                   1.737
-Prob(Omnibus):                  0.000   Jarque-Bera (JB):               18.520
-Skew:                           1.604   Prob(JB):                     9.52e-05
-Kurtosis:                       5.245   Cond. No.                         88.8
-==============================================================================
-
-Notes:
-[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
-
-
----------------------------------------------------------------------------
-RANK #8 POSITIVE SOLUTION: Drains, Urban, Recreation
----------------------------------------------------------------------------
-Out-of-Sample LOOCV r: 0.0858 | LOOCV R²: -0.1572
-Intercept (const): -9.7339
-  Drains: +1.0656
-  Urban: +1.2978
-  Recreation: +18.3767
-
-Full OLS Summary (Drains, Urban, Recreation):
-                            OLS Regression Results                            
-==============================================================================
-Dep. Variable:                      y   R-squared:                       0.183
-Model:                            OLS   Adj. R-squared:                  0.085
-Method:                 Least Squares   F-statistic:                     1.863
-Date:                Mon, 28 Dec 2026   Prob (F-statistic):              0.162
-Time:                        17:46:20   Log-Likelihood:                -145.25
-No. Observations:                  29   AIC:                             298.5
-Df Residuals:                      25   BIC:                             304.0
-Df Model:                           3                                         
-Covariance Type:            nonrobust                                         
-==============================================================================
-                 coef    std err          t      P>|t|      [0.025      0.975]
-------------------------------------------------------------------------------
-const         -9.7339     42.913     -0.227      0.822     -98.115      78.647
-Drains         1.0656      2.984      0.357      0.724      -5.079       7.211
-Urban          1.2978      0.943      1.376      0.181      -0.644       3.240
-Recreation    18.3767     28.825      0.638      0.530     -40.989      77.742
-==============================================================================
-Omnibus:                       17.449   Durbin-Watson:                   1.769
-Prob(Omnibus):                  0.000   Jarque-Bera (JB):               19.973
-Skew:                           1.627   Prob(JB):                     4.60e-05
-Kurtosis:                       5.438   Cond. No.                         96.8
+Omnibus:                       21.033   Durbin-Watson:                   2.024
+Prob(Omnibus):                  0.000   Jarque-Bera (JB):               28.412
+Skew:                           1.815   Prob(JB):                     6.77e-07
+Kurtosis:                       6.342   Cond. No.                         89.6
 ==============================================================================
 
 Notes:
@@ -320,106 +242,34 @@ Notes:
 
 
 ---------------------------------------------------------------------------
-RANK #9 POSITIVE SOLUTION: Recreation
+RANK #7 POSITIVE SOLUTION: Recreation
 ---------------------------------------------------------------------------
-Out-of-Sample LOOCV r: -0.0386 | LOOCV R²: -0.1214
-Intercept (const): -25.6971
-  Recreation: +37.2416
+Out-of-Sample LOOCV r: 0.1286 | LOOCV R²: -0.0519
+Intercept (const): -41.5002
+  Recreation: +45.4650
 
 Full OLS Summary (Recreation):
                             OLS Regression Results                            
 ==============================================================================
-Dep. Variable:                      y   R-squared:                       0.082
-Model:                            OLS   Adj. R-squared:                  0.048
-Method:                 Least Squares   F-statistic:                     2.422
-Date:                Mon, 28 Dec 2026   Prob (F-statistic):              0.131
-Time:                        17:46:20   Log-Likelihood:                -146.93
-No. Observations:                  29   AIC:                             297.9
-Df Residuals:                      27   BIC:                             300.6
+Dep. Variable:                      y   R-squared:                       0.134
+Model:                            OLS   Adj. R-squared:                  0.101
+Method:                 Least Squares   F-statistic:                     4.033
+Date:                Tue, 29 Dec 2026   Prob (F-statistic):             0.0551
+Time:                        07:27:07   Log-Likelihood:                -139.89
+No. Observations:                  28   AIC:                             283.8
+Df Residuals:                      26   BIC:                             286.5
 Df Model:                           1                                         
 Covariance Type:            nonrobust                                         
 ==============================================================================
                  coef    std err          t      P>|t|      [0.025      0.975]
 ------------------------------------------------------------------------------
-const        -25.6971     38.127     -0.674      0.506    -103.928      52.534
-Recreation    37.2416     23.929      1.556      0.131     -11.857      86.341
+const        -41.5002     36.287     -1.144      0.263    -116.090      33.089
+Recreation    45.4650     22.639      2.008      0.055      -1.069      92.000
 ==============================================================================
-Omnibus:                       15.471   Durbin-Watson:                   2.064
-Prob(Omnibus):                  0.000   Jarque-Bera (JB):               16.105
-Skew:                           1.557   Prob(JB):                     0.000318
-Kurtosis:                       4.905   Cond. No.                         11.4
-==============================================================================
-
-Notes:
-[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
-
-
----------------------------------------------------------------------------
-RANK #10 POSITIVE SOLUTION: Drains, Recreation
----------------------------------------------------------------------------
-Out-of-Sample LOOCV r: -0.0943 | LOOCV R²: -0.2292
-Intercept (const): -35.7467
-  Drains: +2.8959
-  Recreation: +40.9271
-
-Full OLS Summary (Drains, Recreation):
-                            OLS Regression Results                            
-==============================================================================
-Dep. Variable:                      y   R-squared:                       0.121
-Model:                            OLS   Adj. R-squared:                  0.053
-Method:                 Least Squares   F-statistic:                     1.785
-Date:                Mon, 28 Dec 2026   Prob (F-statistic):              0.188
-Time:                        17:46:20   Log-Likelihood:                -146.30
-No. Observations:                  29   AIC:                             298.6
-Df Residuals:                      26   BIC:                             302.7
-Df Model:                           2                                         
-Covariance Type:            nonrobust                                         
-==============================================================================
-                 coef    std err          t      P>|t|      [0.025      0.975]
-------------------------------------------------------------------------------
-const        -35.7467     39.182     -0.912      0.370    -116.287      44.793
-Drains         2.8959      2.716      1.066      0.296      -2.688       8.479
-Recreation    40.9271     24.118      1.697      0.102      -8.648      90.503
-==============================================================================
-Omnibus:                       16.877   Durbin-Watson:                   2.028
-Prob(Omnibus):                  0.000   Jarque-Bera (JB):               18.881
-Skew:                           1.592   Prob(JB):                     7.94e-05
-Kurtosis:                       5.341   Cond. No.                         20.3
-==============================================================================
-
-Notes:
-[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
-
-
----------------------------------------------------------------------------
-RANK #11 POSITIVE SOLUTION: Drains
----------------------------------------------------------------------------
-Out-of-Sample LOOCV r: -0.4156 | LOOCV R²: -0.1641
-Intercept (const): 29.2070
-  Drains: +2.2352
-
-Full OLS Summary (Drains):
-                            OLS Regression Results                            
-==============================================================================
-Dep. Variable:                      y   R-squared:                       0.023
-Model:                            OLS   Adj. R-squared:                 -0.013
-Method:                 Least Squares   F-statistic:                    0.6463
-Date:                Mon, 28 Dec 2026   Prob (F-statistic):              0.428
-Time:                        17:46:20   Log-Likelihood:                -147.83
-No. Observations:                  29   AIC:                             299.7
-Df Residuals:                      27   BIC:                             302.4
-Df Model:                           1                                         
-Covariance Type:            nonrobust                                         
-==============================================================================
-                 coef    std err          t      P>|t|      [0.025      0.975]
-------------------------------------------------------------------------------
-const         29.2070      8.660      3.372      0.002      11.437      46.977
-Drains         2.2352      2.780      0.804      0.428      -3.469       7.940
-==============================================================================
-Omnibus:                       17.960   Durbin-Watson:                   1.773
-Prob(Omnibus):                  0.000   Jarque-Bera (JB):               20.571
-Skew:                           1.705   Prob(JB):                     3.41e-05
-Kurtosis:                       5.322   Cond. No.                         3.63
+Omnibus:                       19.512   Durbin-Watson:                   2.224
+Prob(Omnibus):                  0.000   Jarque-Bera (JB):               25.046
+Skew:                           1.706   Prob(JB):                     3.64e-06
+Kurtosis:                       6.135   Cond. No.                         11.4
 ==============================================================================
 
 Notes:
@@ -428,9 +278,9 @@ Notes:
 
 --- Top 3 Outlier Weeks for Rank #1 Model (Rural) ---
  Row_Index  Actual_Y  LOOCV_Pred_Y  Error (Actual - Pred)
-        16       103        242.04                -139.04
-        19       154         32.16                 121.84
+        18       154          6.89                 147.11
          0         3         93.10                 -90.10
+        10        75         21.91                  53.09
 
 
 
@@ -478,8 +328,8 @@ Full OLS Summary (Storm, Rural):
 Dep. Variable:                      y   R-squared:                       0.819
 Model:                            OLS   Adj. R-squared:                  0.805
 Method:                 Least Squares   F-statistic:                     58.64
-Date:                Mon, 28 Dec 2026   Prob (F-statistic):           2.31e-10
-Time:                        17:46:21   Log-Likelihood:                -149.29
+Date:                Tue, 29 Dec 2026   Prob (F-statistic):           2.31e-10
+Time:                        07:27:07   Log-Likelihood:                -149.29
 No. Observations:                  29   AIC:                             304.6
 Df Residuals:                      26   BIC:                             308.7
 Df Model:                           2                                         
@@ -516,8 +366,8 @@ Full OLS Summary (Urban, Storm, Rural):
 Dep. Variable:                      y   R-squared:                       0.819
 Model:                            OLS   Adj. R-squared:                  0.797
 Method:                 Least Squares   F-statistic:                     37.66
-Date:                Mon, 28 Dec 2026   Prob (F-statistic):           2.00e-09
-Time:                        17:46:21   Log-Likelihood:                -149.27
+Date:                Tue, 29 Dec 2026   Prob (F-statistic):           2.00e-09
+Time:                        07:27:07   Log-Likelihood:                -149.27
 No. Observations:                  29   AIC:                             306.5
 Df Residuals:                      25   BIC:                             312.0
 Df Model:                           3                                         
@@ -555,8 +405,8 @@ Full OLS Summary (Drains, Storm, Rural):
 Dep. Variable:                      y   R-squared:                       0.823
 Model:                            OLS   Adj. R-squared:                  0.801
 Method:                 Least Squares   F-statistic:                     38.68
-Date:                Mon, 28 Dec 2026   Prob (F-statistic):           1.52e-09
-Time:                        17:46:21   Log-Likelihood:                -148.96
+Date:                Tue, 29 Dec 2026   Prob (F-statistic):           1.52e-09
+Time:                        07:27:07   Log-Likelihood:                -148.96
 No. Observations:                  29   AIC:                             305.9
 Df Residuals:                      25   BIC:                             311.4
 Df Model:                           3                                         
@@ -592,8 +442,8 @@ Full OLS Summary (Rural):
 Dep. Variable:                      y   R-squared:                       0.806
 Model:                            OLS   Adj. R-squared:                  0.798
 Method:                 Least Squares   F-statistic:                     111.8
-Date:                Mon, 28 Dec 2026   Prob (F-statistic):           4.22e-11
-Time:                        17:46:21   Log-Likelihood:                -150.30
+Date:                Tue, 29 Dec 2026   Prob (F-statistic):           4.22e-11
+Time:                        07:27:07   Log-Likelihood:                -150.30
 No. Observations:                  29   AIC:                             304.6
 Df Residuals:                      27   BIC:                             307.3
 Df Model:                           1                                         
@@ -628,8 +478,8 @@ Full OLS Summary (Urban, Rural):
 Dep. Variable:                      y   R-squared:                       0.806
 Model:                            OLS   Adj. R-squared:                  0.791
 Method:                 Least Squares   F-statistic:                     54.06
-Date:                Mon, 28 Dec 2026   Prob (F-statistic):           5.46e-10
-Time:                        17:46:21   Log-Likelihood:                -150.25
+Date:                Tue, 29 Dec 2026   Prob (F-statistic):           5.46e-10
+Time:                        07:27:07   Log-Likelihood:                -150.25
 No. Observations:                  29   AIC:                             306.5
 Df Residuals:                      26   BIC:                             310.6
 Df Model:                           2                                         
@@ -665,8 +515,8 @@ Full OLS Summary (Drains, Rural):
 Dep. Variable:                      y   R-squared:                       0.807
 Model:                            OLS   Adj. R-squared:                  0.792
 Method:                 Least Squares   F-statistic:                     54.21
-Date:                Mon, 28 Dec 2026   Prob (F-statistic):           5.31e-10
-Time:                        17:46:21   Log-Likelihood:                -150.22
+Date:                Tue, 29 Dec 2026   Prob (F-statistic):           5.31e-10
+Time:                        07:27:07   Log-Likelihood:                -150.22
 No. Observations:                  29   AIC:                             306.4
 Df Residuals:                      26   BIC:                             310.5
 Df Model:                           2                                         
@@ -703,8 +553,8 @@ Full OLS Summary (Drains, Urban, Rural):
 Dep. Variable:                      y   R-squared:                       0.807
 Model:                            OLS   Adj. R-squared:                  0.783
 Method:                 Least Squares   F-statistic:                     34.77
-Date:                Mon, 28 Dec 2026   Prob (F-statistic):           4.47e-09
-Time:                        17:46:21   Log-Likelihood:                -150.21
+Date:                Tue, 29 Dec 2026   Prob (F-statistic):           4.47e-09
+Time:                        07:27:07   Log-Likelihood:                -150.21
 No. Observations:                  29   AIC:                             308.4
 Df Residuals:                      25   BIC:                             313.9
 Df Model:                           3                                         
@@ -740,8 +590,8 @@ Full OLS Summary (Urban):
 Dep. Variable:                      y   R-squared:                       0.384
 Model:                            OLS   Adj. R-squared:                  0.361
 Method:                 Least Squares   F-statistic:                     16.80
-Date:                Mon, 28 Dec 2026   Prob (F-statistic):           0.000340
-Time:                        17:46:21   Log-Likelihood:                -167.02
+Date:                Tue, 29 Dec 2026   Prob (F-statistic):           0.000340
+Time:                        07:27:07   Log-Likelihood:                -167.02
 No. Observations:                  29   AIC:                             338.0
 Df Residuals:                      27   BIC:                             340.8
 Df Model:                           1                                         
@@ -776,8 +626,8 @@ Full OLS Summary (Urban, Storm):
 Dep. Variable:                      y   R-squared:                       0.526
 Model:                            OLS   Adj. R-squared:                  0.490
 Method:                 Least Squares   F-statistic:                     14.45
-Date:                Mon, 28 Dec 2026   Prob (F-statistic):           6.03e-05
-Time:                        17:46:21   Log-Likelihood:                -163.20
+Date:                Tue, 29 Dec 2026   Prob (F-statistic):           6.03e-05
+Time:                        07:27:07   Log-Likelihood:                -163.20
 No. Observations:                  29   AIC:                             332.4
 Df Residuals:                      26   BIC:                             336.5
 Df Model:                           2                                         
@@ -813,8 +663,8 @@ Full OLS Summary (Drains, Urban):
 Dep. Variable:                      y   R-squared:                       0.437
 Model:                            OLS   Adj. R-squared:                  0.394
 Method:                 Least Squares   F-statistic:                     10.09
-Date:                Mon, 28 Dec 2026   Prob (F-statistic):           0.000572
-Time:                        17:46:21   Log-Likelihood:                -165.71
+Date:                Tue, 29 Dec 2026   Prob (F-statistic):           0.000572
+Time:                        07:27:07   Log-Likelihood:                -165.71
 No. Observations:                  29   AIC:                             337.4
 Df Residuals:                      26   BIC:                             341.5
 Df Model:                           2                                         
@@ -849,8 +699,8 @@ Full OLS Summary (Drains):
 Dep. Variable:                      y   R-squared:                       0.372
 Model:                            OLS   Adj. R-squared:                  0.349
 Method:                 Least Squares   F-statistic:                     16.02
-Date:                Mon, 28 Dec 2026   Prob (F-statistic):           0.000439
-Time:                        17:46:21   Log-Likelihood:                -167.29
+Date:                Tue, 29 Dec 2026   Prob (F-statistic):           0.000439
+Time:                        07:27:07   Log-Likelihood:                -167.29
 No. Observations:                  29   AIC:                             338.6
 Df Residuals:                      27   BIC:                             341.3
 Df Model:                           1                                         
@@ -886,8 +736,8 @@ Full OLS Summary (Drains, Urban, Storm):
 Dep. Variable:                      y   R-squared:                       0.615
 Model:                            OLS   Adj. R-squared:                  0.569
 Method:                 Least Squares   F-statistic:                     13.30
-Date:                Mon, 28 Dec 2026   Prob (F-statistic):           2.18e-05
-Time:                        17:46:21   Log-Likelihood:                -160.21
+Date:                Tue, 29 Dec 2026   Prob (F-statistic):           2.18e-05
+Time:                        07:27:07   Log-Likelihood:                -160.21
 No. Observations:                  29   AIC:                             328.4
 Df Residuals:                      25   BIC:                             333.9
 Df Model:                           3                                         
@@ -926,8 +776,8 @@ Full OLS Summary (Drains, Urban, Storm, Recreation):
 Dep. Variable:                      y   R-squared:                       0.615
 Model:                            OLS   Adj. R-squared:                  0.551
 Method:                 Least Squares   F-statistic:                     9.603
-Date:                Mon, 28 Dec 2026   Prob (F-statistic):           8.77e-05
-Time:                        17:46:21   Log-Likelihood:                -160.18
+Date:                Tue, 29 Dec 2026   Prob (F-statistic):           8.77e-05
+Time:                        07:27:07   Log-Likelihood:                -160.18
 No. Observations:                  29   AIC:                             330.4
 Df Residuals:                      24   BIC:                             337.2
 Df Model:                           4                                         
@@ -967,8 +817,8 @@ Full OLS Summary (Drains, Storm):
 Dep. Variable:                      y   R-squared:                       0.611
 Model:                            OLS   Adj. R-squared:                  0.581
 Method:                 Least Squares   F-statistic:                     20.42
-Date:                Mon, 28 Dec 2026   Prob (F-statistic):           4.66e-06
-Time:                        17:46:21   Log-Likelihood:                -160.35
+Date:                Tue, 29 Dec 2026   Prob (F-statistic):           4.66e-06
+Time:                        07:27:07   Log-Likelihood:                -160.35
 No. Observations:                  29   AIC:                             326.7
 Df Residuals:                      26   BIC:                             330.8
 Df Model:                           2                                         
@@ -1005,8 +855,8 @@ Full OLS Summary (Drains, Storm, Recreation):
 Dep. Variable:                      y   R-squared:                       0.613
 Model:                            OLS   Adj. R-squared:                  0.567
 Method:                 Least Squares   F-statistic:                     13.20
-Date:                Mon, 28 Dec 2026   Prob (F-statistic):           2.31e-05
-Time:                        17:46:21   Log-Likelihood:                -160.28
+Date:                Tue, 29 Dec 2026   Prob (F-statistic):           2.31e-05
+Time:                        07:27:07   Log-Likelihood:                -160.28
 No. Observations:                  29   AIC:                             328.6
 Df Residuals:                      25   BIC:                             334.0
 Df Model:                           3                                         
@@ -1044,8 +894,8 @@ Full OLS Summary (Storm):
 Dep. Variable:                      y   R-squared:                       0.364
 Model:                            OLS   Adj. R-squared:                  0.341
 Method:                 Least Squares   F-statistic:                     15.49
-Date:                Mon, 28 Dec 2026   Prob (F-statistic):           0.000525
-Time:                        17:46:21   Log-Likelihood:                -167.47
+Date:                Tue, 29 Dec 2026   Prob (F-statistic):           0.000525
+Time:                        07:27:07   Log-Likelihood:                -167.47
 No. Observations:                  29   AIC:                             338.9
 Df Residuals:                      27   BIC:                             341.7
 Df Model:                           1                                         
