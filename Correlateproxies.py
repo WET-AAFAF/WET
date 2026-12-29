@@ -8,12 +8,12 @@ import statsmodels.api as sm
 # ==========================================
 # 1. CONFIGURATION
 # ==========================================
-FILES = ['IE dF.csv', 'eC dF.csv']
+FILES = ['IE dF 26.csv', 'eC dF 26.csv']
 OUTPUT_FILE = 'analysis_results.txt'
 TARGET_COL = 'Y'
 VARIABLES = ['Drains', 'Urban', 'Storm', 'Rural', 'Recreation']
 LAGS = ['T0', 'T1', 'T2', 'T3', 'T4']
-ROWS_TO_DROP = {'IE dF.csv': (16,19,), 'eC dF.csv': ()}
+ROWS_TO_DROP = {'IE dF 26.csv': (5,10,19,28,), 'eC dF 26.csv': (3,5,10,18,19,28,)}
 
 # ==========================================
 # 2. STAGE 1: FIT NON-NEGATIVE DAY WEIGHTS
