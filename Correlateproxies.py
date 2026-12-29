@@ -13,7 +13,7 @@ OUTPUT_FILE = 'analysis_results.txt'
 TARGET_COL = 'Y'
 VARIABLES = ['Drains', 'Urban', 'Storm', 'Rural', 'Recreation']
 LAGS = ['T0', 'T1', 'T2', 'T3', 'T4']
-ROWS_TO_DROP = {'IE dF.csv': (16,), 'eC dF.csv': ()}
+ROWS_TO_DROP = {'IE dF.csv': (16,18,), 'eC dF.csv': ()}
 
 # ==========================================
 # 2. STAGE 1: FIT NON-NEGATIVE DAY WEIGHTS
