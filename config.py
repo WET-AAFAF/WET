@@ -162,15 +162,32 @@ assert all(s <= e for s, e, _ in SCHOOL_HOLIDAYS), "holiday end date before star
 # Bacteria indicators
 # --------------------------------------------------------------------------
 @dataclass(frozen=True)
+class Term:
+    """coef * (weight * variable-at-lag + weight * variable-at-lag + ...)
+
+    `parts` maps a variable name (Drains, Urban, Storm, Rural, Recreation) to {lag: weight}.
+    Lag 0 (T0) is the day itself, lag 4 (T4) is four days earlier - exactly the way the columns
+    of the calibration files built by proxybuild.py are labelled. "Rural" means this
+    indicator's own rural proxy."""
+    coef: float
+    parts: dict
+
+
+@dataclass(frozen=True)
+class Equation:
+    name: str
+    intercept: float
+    terms: tuple
+
+
+@dataclass(frozen=True)
 class Indicator:
-    key: str            # "ecoli" / "ie": key in measurements and status
+    key: str            # "ecoli" / "ie": key in status
     label: str          # CSV header label
     csv_name: str       # observed output file
     future_csv_name: str
-    weights: dict       # Day attribute -> 5 weights for [T-4, T-3, T-2, T-1, T]; zero rows omitted
-    slope: float        # best-fit line: reported = raw * slope - const
-    const: float
-    q10: float
+    equations: tuple    # the fitted equations; the reported concentration is the largest of them
+    q10: float          # die-off (see model.inactivation)
     k20_dull: float
     k20_sunny: float
     manure: tuple
@@ -178,29 +195,36 @@ class Indicator:
     inact_attr: str     # which Day attribute holds this indicator's daily survival fraction
 
 
+# Concentrations are read straight from these equations: there is no running total, no
+# best-fit slope and no lab-measurement reset any more. Each equation is
+#   intercept + sum over terms of  coef * (sum of weight * <die-off-accumulated proxy at lag>)
 ECOLI = Indicator(
     key="ecoli", label="Ecoli", csv_name="ecoli.csv", future_csv_name="ecoli_future.csv",
-    weights={
-        "drains": (0, 1.585488869, 0, 1.83493757, 2.400240057),
-        "storm": (0, 0, 0, 0.085431396, 0),
-        "rural_ec": (0, 0.20780669, 0.943759891, 0, 0),
-    },
-    slope=1.21092, const=12.9, q10=1.783, k20_dull=0.504, k20_sunny=0.728,
+    equations=(
+        Equation("full", 5.0583, (
+            Term(20.5458, {"Drains": {0: 0.402, 1: 0.372, 2: 0.020, 3: 0.206}}),
+            Term(0.1501, {"Storm": {0: 0.280, 1: 0.720}}),
+            Term(0.8455, {"Rural": {0: 0.200, 2: 0.775, 3: 0.024}}),
+        )),
+    ),
+    q10=1.783, k20_dull=0.504, k20_sunny=0.728,
     manure=MANURE_ECOLI, rural_attr="rural_ec", inact_attr="inact_ec",
 )
 IE = Indicator(
     key="ie", label="IE", csv_name="ie.csv", future_csv_name="ie_future.csv",
-    weights={
-        "urban": (0, 0, 0, 0, 0.448073348),
-        "rural_ie": (0.199878617, 0, 0, 0.035316627, 0.21950165),
-        "visitor": (0, 0, 0, 0, 0.320168225),
-    },
-    slope=1.58899, const=19.0, q10=1.496, k20_dull=0.374, k20_sunny=0.997,
+    equations=(     # the reported value is the larger of the two
+        Equation("wet", 6.8922, (
+            Term(0.3867, {"Rural": {3: 1.0}}),
+        )),
+        Equation("dry", 3.4809, (
+            Term(11.1892, {"Drains": {1: 0.498, 4: 0.502}}),
+            Term(0.1877, {"Rural": {0: 0.730, 1: 0.051, 2: 0.218}}),
+        )),
+    ),
+    q10=1.496, k20_dull=0.374, k20_sunny=0.997,
     manure=MANURE_IE, rural_attr="rural_ie", inact_attr="inact_ie",
 )
 INDICATORS = (ECOLI, IE)
-
-POLLUTION_LIMIT = 100   # a measurement this far above the model resets the model to the measurement
 
 # --------------------------------------------------------------------------
 # Classification
@@ -244,3 +268,23 @@ GRAPH_DAYS = 365          # days shown in the graphs (the latest N, if more exis
 STALE_AFTER_DAYS = 2      # newest modelled day older than this -> page shows UNAVAILABLE
 STALE_AFTER_HOURS = 36    # summary.json older than this -> page shows UNAVAILABLE
 LOG_SCALE = True          # graphs: log y-axis instead of clipping large values
+
+
+# --------------------------------------------------------------------------
+# Calibration (proxybuild.py builds the data, correlate.py fits the weights)
+# --------------------------------------------------------------------------
+CALIBRATION_DIR = DATA_DIR / "calibration"
+CALIBRATION_WARMUP_DAYS = 45   # data wanted before the first measurement: dry-day history (31 days) plus die-off tail
+CALIBRATION_VARIABLES = ("Drains", "Urban", "Storm", "Rural", "Recreation")   # column prefixes, in order
+CALIBRATION_LAGS = 5           # T0 (measurement day) .. T4 (four days earlier)
+# Day attribute behind each variable; "Rural" depends on the indicator (Indicator.rural_attr)
+CALIBRATION_ATTR = {"Drains": "drains", "Urban": "urban", "Storm": "storm", "Recreation": "visitor"}
+
+
+# Catch typos in an equation at import time rather than in a day's results.
+for _ind in INDICATORS:
+    for _eq in _ind.equations:
+        for _term in _eq.terms:
+            for _var, _lags in _term.parts.items():
+                assert _var in CALIBRATION_VARIABLES, f"{_ind.key}/{_eq.name}: unknown variable {_var!r}"
+                assert all(0 <= _lag < CALIBRATION_LAGS for _lag in _lags), f"{_ind.key}/{_eq.name}: bad lag for {_var}"

@@ -52,21 +52,25 @@ def read_measurements(path) -> dict[date, dict[str, int]]:
 
 
 def write_proxies(path, days: list[Day]) -> None:
+    """Seven significant digits: this file is the model's memory for earlier days, and the
+    concentrations are built from sums of these values, so rounding them to 4 decimals made a
+    re-run drift by up to 0.5% from a run that computed everything afresh."""
+    g = lambda x: f"{x:.7g}"   # noqa: E731
     with open(path, "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(PROXY_HEADER)
         for d in days:
-            w.writerow([d.date, round(d.drains, 4), round(d.urban, 4), int(round(d.storm, 0)),
-                        round(d.rural_ec, 4), round(d.rural_ie, 4), round(d.visitor, 4),
-                        round(d.inact_ec, 4), round(d.inact_ie, 4)])
+            w.writerow([d.date, g(d.drains), g(d.urban), g(d.storm), g(d.rural_ec), g(d.rural_ie),
+                        g(d.visitor), g(d.inact_ec), g(d.inact_ie)])
 
 
-def write_cfu(path, label: str, days: list[Day], loads: list[float], reported: list[float]) -> None:
+def write_series(path, label: str, days: list[Day], series: dict[str, list[float]]) -> None:
+    """Date plus one column per named series, e.g. "IE Concentration", "IE Wet", "IE Dry"."""
     with open(path, "w", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["Date", f"{label} Load", f"{label} Cumulative"])
-        for d, load, cum in zip(days, loads, reported):
-            w.writerow([d.date, int(round(load, 0)), int(round(cum, 0))])
+        w.writerow(["Date"] + [f"{label} {name}" for name in series])
+        for i, d in enumerate(days):
+            w.writerow([d.date] + [round(values[i], 1) for values in series.values()])
 
 
 def write_status(path, days: list[Day], rows: list[StatusRow | None]) -> None:

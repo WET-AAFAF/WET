@@ -75,46 +75,46 @@ def run(forecast: bool = True, today: date | None = None) -> None:
         events = [e for e in events if e[0] != spill_start] + [(spill_start, datetime.now(UTC))]
 
     # daily rain for dry-day counting: gauge first, then fill its missing days from the 15-min data
-    daily_rain = dict(gauge_daily)
-    for day, mm in rain_total.items():
-        daily_rain.setdefault(day, mm)
+    daily_rain = model.merge_daily_rain(gauge_daily, rain_total)
 
     # ---- fill in each day's inputs -------------------------------------------
-    last_temp, last_flow = 10.0, float(cfg.ASSUMED_FLOW)  # defaults if there are no readings at all
+    carry = {"temp": 10.0, "flow": float(cfg.ASSUMED_FLOW)}  # defaults if there are no readings at all
     for d in days[first:]:
-        w = weather.get(d.date, {})
-        d.solar = w.get("solar", cfg.SOLAR_MONTHLY[d.date.month - 1])
-        d.wind = w.get("wind", cfg.DEFAULT_WIND)
         if d.forecast:
+            w = weather.get(d.date, {})
+            d.solar = w.get("solar", cfg.SOLAR_MONTHLY[d.date.month - 1])
+            d.wind = w.get("wind", cfg.DEFAULT_WIND)
             d.rain = w.get("precip", 0.0)
             d.peak = hourly_peak.get(d.date, 0.0)
-            d.temp, d.flow = last_temp, float(cfg.ASSUMED_FLOW)
+            d.temp, d.flow = carry["temp"], float(cfg.ASSUMED_FLOW)
             daily_rain[d.date] = d.rain
+            d.spill = model.spill_fraction(events, d.date)
+            if daily_rain.get(d.date - timedelta(1), 0.0) + d.rain > cfg.STORM_OVERFLOW_LIMIT_MM:
+                d.spill = 1.0   # heavy rain over two days: expect an overflow
         else:
-            d.rain = rain_total.get(d.date, 0.0)
-            d.peak = rain_peak.get(d.date, 0.0)
-            last_temp = d.temp = temps.get(d.date, last_temp)   # no reading: carry last known
-            last_flow = d.flow = flows.get(d.date, last_flow)
-        d.spill = model.spill_fraction(events, d.date)
-        if d.forecast and daily_rain.get(d.date - timedelta(1), 0.0) + d.rain > cfg.STORM_OVERFLOW_LIMIT_MM:
-            d.spill = 1.0   # heavy rain over two days: expect an overflow
+            model.fill_observed_day(d, weather, rain_total, rain_peak, temps, flows, events, carry)
     if first > 0:           # the visitor proxy also uses the previous day's sunshine
         days[first - 1].solar = weather.get(days[first - 1].date, {}).get("solar")
 
     # ---- model --------------------------------------------------------------
     model.compute_proxies(days, first, daily_rain)
-    measurements = storage.read_measurements(cfg.MEASUREMENTS_CSV)
-    loads, reported = {}, {}
+    totals, parts = {}, {}
     for ind in cfg.INDICATORS:
-        loads[ind.key], reported[ind.key] = model.cfu_series(days, ind, measurements)
-    status = model.build_status(days, reported)
+        totals[ind.key], parts[ind.key] = model.concentration_series(days, ind)
+    status = model.build_status(days, totals)
+
+    def columns(ind, lo, hi):
+        """What goes in <indicator>.csv: the concentration, and each equation if there are several."""
+        out = {"Concentration": totals[ind.key][lo:hi]}
+        if len(parts[ind.key]) > 1:
+            out.update({name.capitalize(): values[lo:hi] for name, values in parts[ind.key].items()})
+        return out
 
     # ---- outputs: observed ---------------------------------------------------
     obs, fut = days[:n_obs], days[n_obs:]
     storage.write_proxies(cfg.PROXIES_ERROR_CSV if failed else cfg.PROXIES_CSV, obs)
     for ind in cfg.INDICATORS:
-        storage.write_cfu(cfg.DATA_DIR / ind.csv_name, ind.label, obs,
-                          loads[ind.key][:n_obs], reported[ind.key][:n_obs])
+        storage.write_series(cfg.DATA_DIR / ind.csv_name, ind.label, obs, columns(ind, 0, n_obs))
     storage.write_status(cfg.STATUS_CSV, obs, status[:n_obs])
 
     # ---- outputs: forecast (only if everything it relies on worked) ----------
@@ -122,8 +122,7 @@ def run(forecast: bool = True, today: date | None = None) -> None:
     if forecast_written:
         storage.write_proxies(cfg.PROXIES_FUTURE_CSV, fut)
         for ind in cfg.INDICATORS:
-            storage.write_cfu(cfg.DATA_DIR / ind.future_csv_name, ind.label, fut,
-                              loads[ind.key][n_obs:], reported[ind.key][n_obs:])
+            storage.write_series(cfg.DATA_DIR / ind.future_csv_name, ind.label, fut, columns(ind, n_obs, None))
         storage.write_status(cfg.STATUS_FUTURE_CSV, fut, status[n_obs:])
     elif n_fc:
         log.warning("forecast files not written (failed: %s)", ", ".join(failed + soft_failed))

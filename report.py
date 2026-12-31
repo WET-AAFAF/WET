@@ -161,13 +161,13 @@ def render_history(content, observed: list[Row]) -> str:
     return table(content["history_caption"], content["table_headers"], rows)
 
 
-def render_forecast(content, forecast: list[Row], detail: bool, today: date | None = None) -> str:
+def render_forecast(content, forecast: list[Row], detail: bool, issued: date | None = None) -> str:
     if detail:   # the full table, with E. coli and Enterococcus columns
         if not forecast:
             return f'<p style="{PARA}">Forecast not currently available.</p>'
         rows = [[fmt_day(r.date), r.overall, r.ec, r.ie] for r in forecast]
         return table(content["forecast_caption"], content["table_headers"], rows)
-    return render_forecast_box(content, forecast, today or date.today())
+    return render_forecast_box(content, forecast, issued or date.today())
 
 
 def render_status_key(content) -> str:
@@ -259,17 +259,35 @@ def render_recent_summary(content, observed: list[Row], today: date, n: int) -> 
     return "\n".join(out)
 
 
-def render_forecast_box(content, forecast: list[Row], today: date) -> str:
-    """Today and the next days, soonest first, in the same card style as the recent summary."""
+QUALITY_RANK = ["EXCELLENT", "GOOD", "SUFFICIENT", "POOR"]
+
+
+def quality_status(row: Row) -> str:
+    """The water-quality grade alone: the worse of the E. coli and Enterococcus grades. Unlike
+    row.overall it is never SPILLING - the spill status box is the up-to-date source for that."""
+    try:
+        return max(row.ec, row.ie, key=QUALITY_RANK.index)
+    except ValueError:                       # an unexpected status text: fall back rather than crash
+        return row.overall
+
+
+def fmt_long_date(d: date) -> str:
+    return f"{d:%A} {d.day} {d:%B %Y}"          # Monday 21 December 2026 (no leading zero)
+
+
+def render_forecast_box(content, forecast: list[Row], issued: date) -> str:
+    """The forecast days, soonest first, in the same card style as the recent summary. The title
+    says when the forecast was issued; with no forecast to show it falls back to a plain title,
+    since an issue date would be misleading."""
     c = content["forecast_box"]
+    title = c["title"].format(date=fmt_long_date(issued)) if forecast else c["title_unavailable"]
     out = [f'<div style="{CARD}">',
-           f'<p style="margin:0 0 2px 0;font-size:18px;font-weight:bold;">{esc(c["title"])}</p>',
-           f'<p style="margin:0 0 10px 0;font-size:13px;color:#555555;">{esc(c["subtitle"])}</p>']
+           f'<p style="margin:0 0 2px 0;font-size:18px;font-weight:bold;">{esc(title)}</p>']
     if not forecast:
         out.append(banner(c["none"]))
     else:
-        out += [day_row(fmt_day(r.date) + (f' ({c["today"]})' if r.date == today else ""), r.overall)
-                for r in forecast]
+        out.append(f'<p style="margin:0 0 10px 0;font-size:13px;color:#555555;">{esc(c["subtitle"])}</p>')
+        out += [day_row(fmt_day(r.date), quality_status(r)) for r in forecast]
     out.append('</div>')
     return "\n".join(out)
 
@@ -459,6 +477,10 @@ def build(today: date, full_page: bool = False, charts: bool = True,
                 if summary.get("forecast_ok") else [])
 
     status, label_date, notes = choose_headline(today, summary, observed, forecast)
+    try:   # the forecast was produced by main.py on this date (normally today)
+        issued = date.fromisoformat(summary["today"])
+    except (KeyError, ValueError, TypeError):
+        issued = today
     log.info("headline: %s (%s)%s", status, label_date, f" notes: {notes}" if notes else "")
 
     try:
@@ -483,7 +505,7 @@ def build(today: date, full_page: bool = False, charts: bool = True,
                                 history_known=cfg.STORM_CSV.exists(), checked=checked)
     graph_start = observed[-cfg.GRAPH_DAYS:][0].date if observed else cfg.REPORTING_START
 
-    page = render_page(content, headline, render_forecast(content, forecast, False, today),
+    page = render_page(content, headline, render_forecast(content, forecast, False, issued),
                        spill, graphs, history, graph_start)
     if full_page:
         page = wrap_document(page, "WET - Waterhead water quality")
@@ -495,7 +517,7 @@ def build(today: date, full_page: bool = False, charts: bool = True,
         "status_report.html": page,
         "headline.html": headline,
         "history_table.html": f'<div style="font-family:Arial,sans-serif;max-width:900px;margin:0 auto;">{history}</div>',
-        "forecast_table.html": standalone(render_forecast(content, forecast, False, today),
+        "forecast_table.html": standalone(render_forecast(content, forecast, False, issued),
                                           "WET - water quality forecast"),
         "forecast_detail.html": f'<div style="font-family:Arial,sans-serif;max-width:900px;margin:0 auto;">'
                                 f'{render_forecast(content, forecast, detail=True)}</div>',

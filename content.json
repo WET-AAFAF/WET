@@ -82,9 +82,9 @@
     "checked": "Last checked: {when}."
   },
   "forecast_box": {
-    "title": "Water quality forecast",
-    "subtitle": "Predicted from forecast weather, soonest first",
-    "today": "today",
+    "title": "Daily forecast issued on {date}",
+    "title_unavailable": "Water quality forecast",
+    "subtitle": "Predicted water quality from forecast weather, soonest first",
     "none": "The forecast is not currently available."
   }
 }

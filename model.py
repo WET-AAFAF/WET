@@ -54,6 +54,33 @@ class StatusRow:
 
 
 # --------------------------------------------------------------------------
+# Filling a Day's inputs from fetched data (shared by main.py and proxybuild.py, so the
+# production run and the calibration always treat the data identically)
+# --------------------------------------------------------------------------
+def merge_daily_rain(gauge_daily: dict[date, float], rain_total: dict[date, float]) -> dict[date, float]:
+    """Daily rain for dry-day counting: the daily gauge, with its missing days filled from the
+    15-minute totals."""
+    merged = dict(gauge_daily)
+    for day, mm in rain_total.items():
+        merged.setdefault(day, mm)
+    return merged
+
+
+def fill_observed_day(d: "Day", weather: dict, rain_total: dict, rain_peak: dict, temps: dict,
+                      flows: dict, events: list, carry: dict) -> None:
+    """Inputs for one observed day. `carry` ({"temp", "flow"}) holds the last known water
+    temperature and flow between calls, used when a day has no reading."""
+    w = weather.get(d.date, {})
+    d.solar = w.get("solar", cfg.SOLAR_MONTHLY[d.date.month - 1])
+    d.wind = w.get("wind", cfg.DEFAULT_WIND)
+    d.rain = rain_total.get(d.date, 0.0)
+    d.peak = rain_peak.get(d.date, 0.0)
+    carry["temp"] = d.temp = temps.get(d.date, carry["temp"])
+    carry["flow"] = d.flow = flows.get(d.date, carry["flow"])
+    d.spill = spill_fraction(events, d.date)
+
+
+# --------------------------------------------------------------------------
 # Visitors
 # --------------------------------------------------------------------------
 def is_school_holiday(day: date) -> bool:
@@ -98,11 +125,11 @@ def _dry_run_before(rain: dict[date, float], day: date) -> int:
 
 
 def dry_day_index(rain: dict[date, float], day: date) -> int:
-    """judged on the current day's rain, taking the larger of the
+    """Matches Getvalues.py: judged on the previous day's rain, taking the larger of the
     last two days' values. (Predictbacteria.py used the same day's rain, one day later -
     check with a before/after diff that this is the convention you want.)"""
-    return max(_dry_run_before(rain, day),
-               _dry_run_before(rain, day - timedelta(1)))
+    return max(_dry_run_before(rain, day - timedelta(1)),
+               _dry_run_before(rain, day - timedelta(2)))
 
 
 # --------------------------------------------------------------------------
@@ -149,44 +176,49 @@ def compute_proxies(days: list[Day], first: int, daily_rain: dict[date, float]) 
 
 
 # --------------------------------------------------------------------------
-# Cumulative bacteria counts
+# Concentrations: the fitted equations
 # --------------------------------------------------------------------------
-def adjust(raw: float, ind: Indicator) -> float:
-    """Raw model value -> reported value (best-fit line, floored at 1)."""
-    return 1.0 if raw < ind.const / ind.slope else raw * ind.slope - ind.const
+def variable_attr(variable: str, ind: Indicator) -> str:
+    """The Day attribute behind an equation variable ("Rural" depends on the indicator)."""
+    return ind.rural_attr if variable == "Rural" else cfg.CALIBRATION_ATTR[variable]
 
 
-def unadjust(reported: float, ind: Indicator) -> float:
-    return (reported + ind.const) / ind.slope
+def accumulate(series: list[float], survival: list[float], lag: int) -> list[float]:
+    """S[d] = S[d-1] * survival[d] + series[d - lag]: a proxy `lag` days earlier, plus everything
+    carried over from before after the daily die-off. (Days before the start contribute 0.)"""
+    out, previous = [], 0.0
+    for i, s in enumerate(survival):
+        previous = previous * s + (series[i - lag] if i >= lag else 0.0)
+        out.append(previous)
+    return out
 
 
-def weighted_load(days: list[Day], i: int, ind: Indicator) -> float:
-    """Load on day i from proxies on days i-4 .. i. Days before the start are skipped
-    (the old `j-4 <= i` test wrapped round to the end of the arrays)."""
-    total = 0.0
-    for lag in range(5):
-        k = i - 4 + lag
-        if k >= 0:
-            total += sum(getattr(days[k], attr) * w[lag] for attr, w in ind.weights.items())
-    return total
+def lag_columns(days: list[Day], ind: Indicator) -> dict[str, list[float]]:
+    """{"Drains_T0": [...], ..., "Recreation_T4": [...]}: every variable at every lag, die-off
+    accumulated with this indicator's survival. These are the columns of the calibration files
+    (proxybuild.py uses this same function), so what was fitted is what is evaluated."""
+    survival = [getattr(d, ind.inact_attr) for d in days]
+    columns = {}
+    for variable in cfg.CALIBRATION_VARIABLES:
+        series = [getattr(d, variable_attr(variable, ind)) for d in days]
+        for lag in range(cfg.CALIBRATION_LAGS):
+            columns[f"{variable}_T{lag}"] = accumulate(series, survival, lag)
+    return columns
 
 
-def cfu_series(days: list[Day], ind: Indicator, measurements: dict[date, dict]):
-    """Returns (daily loads, reported cumulative counts). The recursion runs on RAW values;
-    only the reported series is put through the best-fit line, so nothing is adjusted twice."""
-    loads, reported = [], []
-    previous = 0.0
-    for i, d in enumerate(days):
-        load = weighted_load(days, i, ind)
-        raw = load if i == 0 else previous * getattr(d, ind.inact_attr) + load
-        measured = measurements.get(d.date, {}).get(ind.key)
-        # Compare like with like: a measurement against the REPORTED model value.
-        if measured is not None and measured - adjust(raw, ind) > cfg.POLLUTION_LIMIT:
-            raw = unadjust(measured, ind)
-        loads.append(load)
-        reported.append(adjust(raw, ind))
-        previous = raw
-    return loads, reported
+def equation_value(columns: dict[str, list[float]], i: int, eq) -> float:
+    return eq.intercept + sum(
+        term.coef * sum(w * columns[f"{var}_T{lag}"][i] for var, lags in term.parts.items()
+                        for lag, w in lags.items())
+        for term in eq.terms)
+
+
+def concentration_series(days: list[Day], ind: Indicator) -> tuple[list[float], dict[str, list[float]]]:
+    """(concentration per day, {equation name: its value per day}). The concentration is the
+    largest of the indicator's equations (a single equation is just itself)."""
+    columns = lag_columns(days, ind)
+    parts = {eq.name: [equation_value(columns, i, eq) for i in range(len(days))] for eq in ind.equations}
+    return [max(values) for values in zip(*parts.values())], parts
 
 
 # --------------------------------------------------------------------------
